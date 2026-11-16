@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2f9e8f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis Mascotas">
+<title>Mis Mascotas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f5f3ef; --card:#ffffff; --card2:#f0ece5; --text:#1f2328; --dim:#6b7078;
+    --border:#e3ddd3; --accent:#2f9e8f; --accent-ink:#ffffff; --accent-soft:#dcf1ee;
+    --red:#d64545; --red-soft:#fbe3e3; --amber:#b7791f; --amber-soft:#fcf0d9;
+    --green:#2f855a; --green-soft:#e0f2e7; --shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171c; --card:#1e2229; --card2:#262b33; --text:#eef0f3; --dim:#9aa1ab;
+      --border:#323842; --accent:#4cc3b1; --accent-ink:#0d1a18; --accent-soft:#1d3a36;
+      --red:#f07171; --red-soft:#3d2224; --amber:#e5b55c; --amber-soft:#3b3020;
+      --green:#6fcf97; --green-soft:#1f3529; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px}
+  #app{max-width:560px;margin:0 auto;padding:0 16px calc(90px + env(safe-area-inset-bottom))}
+  header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 0 8px}
+  header.top .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  header.top h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.3px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--card);
+    color:var(--text);border-radius:999px;padding:5px 12px 5px 5px;font-size:14px;cursor:pointer}
+  .chip.noimg{padding-left:12px}
+  .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .chip img,.chip .av{width:24px;height:24px;border-radius:50%;object-fit:cover}
+  .av{display:inline-grid;place-items:center;background:var(--accent-soft);font-size:14px}
+  h2{font-size:18px;margin:20px 0 10px}
+  h3{font-size:15px;margin:16px 0 8px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .item{display:flex;align-items:center;gap:12px}
+  .item .ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:20px}
+  .item .body{flex:1;min-width:0}
+  .item .t{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+  .item .s{color:var(--dim);font-size:13px;margin-top:2px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .b-red{background:var(--red-soft);color:var(--red)} .b-amber{background:var(--amber-soft);color:var(--amber)}
+  .b-green{background:var(--green-soft);color:var(--green)} .b-grey{background:var(--card2);color:var(--dim)}
+  button{font:inherit;cursor:pointer}
+  .btn{border:none;border-radius:12px;padding:11px 16px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
+  .btn.sec{background:var(--card2);color:var(--text)} .btn.danger{background:var(--red-soft);color:var(--red)}
+  .btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+  .btn.block{width:100%}
+  .iconbtn{border:none;background:transparent;color:var(--dim);font-size:18px;padding:6px;border-radius:8px}
+  .check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:transparent;
+    display:grid;place-items:center;font-size:16px;color:transparent}
+  .check.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .done-row .t{text-decoration:line-through;color:var(--dim)}
+  .empty{text-align:center;color:var(--dim);padding:28px 12px}
+  .empty .big{font-size:42px;margin-bottom:8px}
+  .seg{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;scrollbar-width:none}
+  .seg button{flex:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:7px 12px;font-size:14px}
+  .seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--border);
+    display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabs .in{display:flex;width:100%;max-width:560px}
+  nav.tabs button{flex:1;border:none;background:none;color:var(--dim);padding:8px 0 10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav.tabs button span{font-size:22px;filter:grayscale(1);opacity:.7}
+  nav.tabs button.on{color:var(--accent);font-weight:700} nav.tabs button.on span{filter:none;opacity:1}
+  .fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:9;width:56px;height:56px;border-radius:50%;
+    border:none;background:var(--accent);color:var(--accent-ink);font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .grid .ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--card2);cursor:pointer}
+  .grid img{width:100%;height:100%;object-fit:cover;display:block}
+  .grid .ph .d{position:absolute;left:0;right:0;bottom:0;font-size:11px;color:#fff;padding:12px 6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+  .pet-head{display:flex;gap:14px;align-items:center}
+  .pet-head .pic{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;background:var(--accent-soft);display:grid;place-items:center;font-size:40px}
+  .pet-head h2{margin:0 0 4px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+  .kv dt{color:var(--dim)} .kv dd{margin:0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .stat{background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:20px} .stat small{color:var(--dim);font-size:12px}
+  /* modal */
+  .ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  @media (min-width:600px){.ov{align-items:center}.sheet{border-radius:18px}}
+  .sheet h2{margin:0 0 14px}
+  label.f{display:block;margin-bottom:12px;font-size:14px;color:var(--dim)}
+  label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;padding:11px 12px;border-radius:10px;
+    border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+  label.f textarea{min-height:80px;resize:vertical}
+  .days{display:flex;gap:6px;margin-top:6px}
+  .days button{flex:1;padding:9px 0;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+  .days button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .actions{display:flex;gap:8px;margin-top:16px} .actions .btn{flex:1}
+  .viewer{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}
+  .viewer img{flex:1;min-height:0;object-fit:contain;width:100%}
+  .viewer .bar{display:flex;align-items:center;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));color:#fff}
+  .viewer .bar .cap{flex:1;font-size:14px} .viewer .bar .cap small{display:block;opacity:.7}
+  .viewer .top{display:flex;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 10px 0}
+  .viewer button{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:10px;padding:8px 12px}
+  .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--text);color:var(--bg);
+    padding:10px 16px;border-radius:10px;font-size:14px;max-width:90%}
+  .note{font-size:13px;color:var(--dim);line-height:1.45}
+  .chart{width:100%;height:120px;display:block}
+  .row2{display:flex;gap:8px}.row2>*{flex:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="row"><h1 id="title">Hoy</h1><button class="iconbtn" id="btnSettings" aria-label="Ajustes">⚙️</button></div>
+    <div class="chips" id="petChips"></div>
+  </header>
+  <main id="main"></main>
+</div>
+<button class="fab" id="fab" aria-label="Agregar">+</button>
+<nav class="tabs"><div class="in">
+  <button data-tab="hoy"><span>🏠</span>Hoy</button>
+  <button data-tab="salud"><span>💉</span>Salud</button>
+  <button data-tab="rutina"><span>⏰</span>Rutina</button>
+  <button data-tab="fotos"><span>📷</span>Fotos</button>
+  <button data-tab="mascotas"><span>🐾</span>Mascotas</button>
+</div></nav>
+<input type="file" id="filePick" accept="image/*" multiple hidden>
+<input type="file" id="importPick" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ====================== Base de datos (IndexedDB) ====================== */
+const STORES = ['pets','records','routines','logs','photos'];
+let db;
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open('mis-mascotas',1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      for (const s of STORES) if(!d.objectStoreNames.contains(s))
+        d.createObjectStore(s, s==='logs' ? {keyPath:'id'} : {keyPath:'id',autoIncrement:true});
+    };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function tx(store, mode, fn){
+  return new Promise((res,rej)=>{
+    const t = db.transaction(store, mode); const s = t.objectStore(store);
+    const req = fn(s); t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error);
+  });
+}
+const dbAll = s => tx(s,'readonly', st => st.getAll());
+const dbPut = (s,o) => tx(s,'readwrite', st => st.put(o));
+const dbDel = (s,id) => tx(s,'readwrite', st => st.delete(id));
+const dbClear = s => tx(s,'readwrite', st => st.clear());
+
+/* ====================== Estado ====================== */
+const S = { pets:[], records:[], routines:[], logs:{}, photos:[], tab:'hoy', pet:'all', sub:'todo', view:null };
+try { S.pet = JSON.parse(localStorage.getItem('pet') || '"all"'); S.tab = localStorage.getItem('tab') || 'hoy'; } catch(e){}
+
+async function loadAll(){
+  [S.pets,S.records,S.routines,S.photos] = await Promise.all(['pets','records','routines','photos'].map(dbAll));
+  const logs = await dbAll('logs'); S.logs = {}; logs.forEach(l => S.logs[l.id] = l);
+  if (S.pet !== 'all' && !S.pets.find(p => p.id === S.pet)) S.pet = 'all';
+}
+
+/* ====================== Utilidades ====================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const daysUntil = s => Math.round((parseD(s) - parseD(today())) / 864e5);
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmtD = s => { if(!s) return ''; const d = parseD(s); return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`; };
+const DIAS = ['Do','Lu','Ma','Mi','Ju','Vi','Sá'];
+const petById = id => S.pets.find(p => p.id === id);
+const urlCache = new Map();
+function blobURL(key, blob){ if(!blob) return ''; if(!urlCache.has(key)) urlCache.set(key, URL.createObjectURL(blob)); return urlCache.get(key); }
+function dropURL(key){ if(urlCache.has(key)){ URL.revokeObjectURL(urlCache.get(key)); urlCache.delete(key);} }
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2400); }
+function ageText(birth){
+  if(!birth) return '';
+  const b = parseD(birth), n = new Date(); let m = (n.getFullYear()-b.getFullYear())*12 + n.getMonth()-b.getMonth();
+  if (n.getDate() < b.getDate()) m--;
+  if (m < 0) return ''; if (m < 1) return 'Recién nacido'; if (m < 12) return `${m} ${m===1?'mes':'meses'}`;
+  const y = Math.floor(m/12), r = m%12; return `${y} ${y===1?'año':'años'}${r?` y ${r} ${r===1?'mes':'meses'}`:''}`;
+}
+const SPECIES = {Perro:'🐶',Gato:'🐱',Ave:'🐦',Conejo:'🐰',Hámster:'🐹',Pez:'🐟',Tortuga:'🐢',Otro:'🐾'};
+const petEmoji = p => SPECIES[p?.species] || '🐾';
+function petAvatar(p, cls='av'){
+  return p?.photo ? `<img src="${blobURL('pet'+p.id+'_'+(p.photoV||0), p.photo)}" alt="">` : `<span class="${cls}">${petEmoji(p)}</span>`;
+}
+async function resizeImage(file, max=1600, q=.85){
+  try{
+    const bmp = await createImageBitmap(file, {imageOrientation:'from-image'});
+    const sc = Math.min(1, max/Math.max(bmp.width,bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width*sc); c.height = Math.round(bmp.height*sc);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r => c.toBlob(r,'image/jpeg',q));
+  }catch(e){ return file; }
+}
+
+/* ====================== Tipos de registro de salud ====================== */
+const TYPES = {
+  vacuna:   {label:'Vacuna', plural:'Vacunas', icon:'💉', due:true, fields:[
+    ['title','Vacuna','text',true,'Ej: Antirrábica, Séxtuple, Triple felina'],['date','Fecha aplicada','date',true],
+    ['next','Próxima dosis (refuerzo)','date'],['place','Veterinario / clínica','text'],['notes','Notas (lote, reacciones…)','textarea']]},
+  desparasitacion:{label:'Desparasitación', plural:'Desparasitaciones', icon:'🛡️', due:true, fields:[
+    ['title','Producto','text',true,'Ej: Bravecto, Drontal, pipeta'],['kind','Tipo','select',false,['Interna','Externa','Interna y externa']],
+    ['date','Fecha aplicada','date',true],['next','Próxima aplicación','date'],['notes','Notas','textarea']]},
+  medicamento:{label:'Medicamento', plural:'Medicamentos', icon:'💊', fields:[
+    ['title','Medicamento','text',true],['value','Dosis y frecuencia','text',false,'Ej: 1/2 pastilla cada 12 h'],
+    ['date','Desde','date',true],['next','Hasta','date'],['notes','Notas','textarea']]},
+  cita:     {label:'Cita veterinaria', plural:'Citas', icon:'🩺', due:true, fields:[
+    ['title','Motivo','text',true,'Ej: Control anual, peluquería'],['date','Fecha','date',true],['time','Hora','time'],
+    ['place','Lugar','text'],['notes','Notas / diagnóstico','textarea']]},
+  peso:     {label:'Peso', plural:'Peso', icon:'⚖️', fields:[['value','Peso (kg)','number',true],['date','Fecha','date',true],['notes','Notas','textarea']]},
+  nota:     {label:'Nota', plural:'Notas', icon:'📝', fields:[['title','Título','text',true],['date','Fecha','date',true],['notes','Detalle','textarea']]},
+};
+const ROUTINE_KINDS = {Comida:'🍖',Agua:'💧',Paseo:'🦮',Medicamento:'💊',Juego:'🎾',Aseo:'🛁',Arenero:'🧹',Otro:'⏰'};
+
+/* Recordatorios de salud: la última dosis de cada vacuna/producto marca cuándo toca la siguiente */
+function dueItems(petFilter){
+  const latest = new Map(), out = [];
+  for (const r of S.records){
+    if (petFilter!=='all' && r.petId!==petFilter) continue;
+    if ((r.type==='vacuna'||r.type==='desparasitacion')){
+      const k = r.petId+'|'+r.type+'|'+(r.title||'').trim().toLowerCase();
+      const cur = latest.get(k); if(!cur || r.date > cur.date) latest.set(k, r);
+    } else if (r.type==='cita' && r.date >= today()) out.push({rec:r, due:r.date});
+  }
+  for (const r of latest.values()) if (r.next) out.push({rec:r, due:r.next});
+  return out.sort((a,b) => a.due.localeCompare(b.due) || (a.rec.time||'').localeCompare(b.rec.time||''));
+}
+function dueBadge(due, isCita){
+  const n = daysUntil(due);
+  if (n < 0) return `<span class="badge b-red">Vencida hace ${-n} d</span>`;
+  if (n === 0) return `<span class="badge b-red">${isCita?'Hoy':'Toca hoy'}</span>`;
+  if (n === 1) return `<span class="badge b-amber">Mañana</span>`;
+  if (n <= 14) return `<span class="badge b-amber">En ${n} días</span>`;
+  return `<span class="badge b-green">En ${n} días</span>`;
+}
+
+/* ====================== Render ====================== */
+function render(){
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===S.tab && !S.view));
+  renderChips();
+  const m = $('#main');
+  if (S.view?.type === 'pet') { $('#title').textContent = 'Mascota'; m.innerHTML = viewPet(S.view.id); $('#fab').style.display='none'; return; }
+  const titles = {hoy:'Hoy', salud:'Salud', rutina:'Rutina diaria', fotos:'Fotos', mascotas:'Mis mascotas'};
+  $('#title').textContent = titles[S.tab];
+  $('#fab').style.display = S.tab==='hoy' ? 'none' : '';
+  if (!S.pets.length && S.tab!=='mascotas'){ m.innerHTML = welcome(); return; }
+  m.innerHTML = ({hoy:viewHoy, salud:viewSalud, rutina:viewRutina, fotos:viewFotos, mascotas:viewMascotas})[S.tab]();
+}
+function renderChips(){
+  const el = $('#petChips');
+  if (S.pets.length < 2 || S.view){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display='';
+  el.innerHTML = `<button class="chip noimg ${S.pet==='all'?'on':''}" data-pet="all">Todas</button>` +
+    S.pets.map(p => `<button class="chip ${S.pet===p.id?'on':''}" data-pet="${p.id}">${petAvatar(p)}${esc(p.name)}</button>`).join('');
+}
+function welcome(){
+  return `<div class="empty" style="padding-top:60px"><div class="big">🐾</div>
+    <h2>¡Bienvenido!</h2><p>Agrega tu primera mascota para llevar el control de vacunas, rutinas, citas y fotos.</p>
+    <button class="btn" data-act="addPet">Agregar mascota</button></div>`;
+}
+function petTag(r){ return S.pet==='all' && S.pets.length>1 ? ` · ${esc(petById(r.petId)?.name||'')}` : ''; }
+
+function viewHoy(){
+  const d = new Date(), wd = d.getDay(), t = today();
+  const routines = S.routines.filter(r => (S.pet==='all'||r.petId===S.pet) && r.days.includes(wd)).sort((a,b)=>a.time.localeCompare(b.time));
+  const done = routines.filter(r => S.logs[r.id+'|'+t]).length;
+  const dues = dueItems(S.pet).filter(x => daysUntil(x.due) <= 30);
+  const meds = S.records.filter(r => r.type==='medicamento' && (S.pet==='all'||r.petId===S.pet) && r.date<=t && (!r.next || r.next>=t));
+  const dateTxt = d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
+  let h = `<p class="note" style="margin:4px 0 0;text-transform:capitalize">${esc(dateTxt)}</p>`;
+  h += `<h2>Rutina de hoy ${routines.length?`<span class="badge b-grey">${done}/${routines.length}</span>`:''}</h2>`;
+  h += routines.length ? routines.map(routineRow).join('') :
+    `<div class="card note">No hay tareas para hoy. Ve a <b>Rutina</b> para programar comidas, paseos o medicamentos con horario.</div>`;
+  if (meds.length){
+    h += `<h2>Tratamientos activos</h2>` + meds.map(r => `<div class="card item"><div class="ico">💊</div><div class="body">
+      <div class="t">${esc(r.title)}${petTag(r)}</div><div class="s">${esc(r.value||'')}${r.next?` · hasta ${fmtD(r.next)}`:''}</div></div></div>`).join('');
+  }
+  h += `<h2>Próximos 30 días</h2>`;
+  h += dues.length ? dues.map(dueRow).join('') : `<div class="card note">Nada pendiente. Al registrar una vacuna con “próxima dosis” aparecerá aquí.</div>`;
+  if ('Notification' in window && Notification.permission==='default')
+    h += `<div class="card note" style="margin-top:16px">🔔 Activa las notificaciones para recibir avisos de la rutina mientras la app está abierta.
+      <div style="margin-top:8px"><button class="btn sm" data-act="notif">Activar avisos</button></div></div>`;
+  return h;
+}
+function routineRow(r){
+  const k = r.id+'|'+today(), isDone = !!S.logs[k];
+  return `<div class="card item ${isDone?'done-row':''}"><button class="check ${isDone?'done':''}" data-act="toggleDone" data-id="${r.id}" aria-label="Marcar hecho">✓</button>
+    <div class="body"><div class="t">${ROUTINE_KINDS[r.kind]||'⏰'} ${esc(r.title)}${petTag(r)}</div>
+    <div class="s">${r.time}${isDone?` · hecho a las ${S.logs[k].at}`:''}</div></div></div>`;
+}
+function dueRow({rec:r, due}){
+  const T = TYPES[r.type];
+  const sub = r.type==='cita' ? `${fmtD(r.date)}${r.time?' · '+r.time:''}${r.place?' · '+esc(r.place):''}` : `${r.type==='vacuna'?'Refuerzo':'Próxima'}: ${fmtD(due)}`;
+  return `<div class="card item" data-act="editRec" data-id="${r.id}"><div class="ico">${T.icon}</div><div class="body">
+    <div class="t">${esc(r.title)}${petTag(r)}</div><div class="s">${sub}</div></div>${dueBadge(due, r.type==='cita')}</div>`;
+}
+
+function viewSalud(){
+  const subs = [['todo','Todo'],...Object.keys(TYPES).map(k=>[k,TYPES[k].plural])];
+  let h = `<div class="seg">${subs.map(([k,l])=>`<button class="${S.sub===k?'on':''}" data-sub="${k}">${l}</button>`).join('')}</div>`;
+  const recs = S.records.filter(r => (S.pet==='all'||r.petId===S.pet) && (S.sub==='todo'||r.type===S.sub))
+    .sort((a,b)=> b.date.localeCompare(a.date) || b.id-a.id);
+  if (S.sub==='peso' && S.pet!=='all') h += weightChart(S.pet);
+  if (!recs.length) return h + `<div class="empty"><div class="big">${S.sub==='todo'?'💉':TYPES[S.sub].icon}</div>
+    Sin registros todavía.<br>Toca <b>+</b> para agregar ${S.sub==='todo'?'una vacuna, cita, medicamento…':TYPES[S.sub].label.toLowerCase()}.</div>`;
+  const dueMap = new Map(dueItems(S.pet).map(x => [x.rec.id, x.due]));
+  return h + recs.map(r => {
+    const T = TYPES[r.type]; let s = fmtD(r.date);
+    if (r.type==='peso') s = `${fmtD(r.date)}`;
+    if (r.time) s += ' · '+r.time;
+    if (r.type==='medicamento') s = `${fmtD(r.date)}${r.next?' → '+fmtD(r.next):''}${r.value?' · '+esc(r.value):''}`;
+    else if (r.next) s += ` · próxima ${fmtD(r.next)}`;
+    if (r.kind) s += ' · '+esc(r.kind);
+    const due = dueMap.get(r.id);
+    const title = r.type==='peso' ? `${r.value} kg` : esc(r.title);
+    return `<div class="card item" data-act="editRec" data-id="${r.id}"><div class="ico">${T.icon}</div><div class="body">
+      <div class="t">${title}${petTag(r)}</div><div class="s">${s}</div></div>${due?dueBadge(due, r.type==='cita'):''}</div>`;
+  }).join('');
+}
+function weightChart(petId){
+  const pts = S.records.filter(r=>r.type==='peso'&&r.petId===petId&&r.value).sort((a,b)=>a.date.localeCompare(b.date));
+  if (pts.length < 2) return '';
+  const W=320,H=120,P=14, vs=pts.map(p=>+p.value), mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1;
+  const t0=parseD(pts[0].date)/1, t1=parseD(pts.at(-1).date)/1, tr=(t1-t0)||1;
+  const xy = pts.map(p=>[P+(parseD(p.date)-t0)/tr*(W-2*P), H-P-(+p.value-mn)/rg*(H-2*P)]);
+  return `<div class="card"><div class="item" style="margin-bottom:6px"><div class="body"><div class="t">Evolución del peso</div>
+    <div class="s">${mn} – ${mx} kg · último ${vs.at(-1)} kg</div></div></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="${xy.map(p=>p.join(',')).join(' ')}"/>
+    ${xy.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--accent)"/>`).join('')}</svg></div>`;
+}
+
+function viewRutina(){
+  const rs = S.routines.filter(r => S.pet==='all'||r.petId===S.pet).sort((a,b)=>a.time.localeCompare(b.time));
+  if (!rs.length) return `<div class="empty"><div class="big">⏰</div>Programa horarios de comida, paseos, medicamentos o limpieza.<br>Toca <b>+</b> para crear el primero.</div>`;
+  return `<p class="note">Toca una tarea para editarla. Usa 📅 para agregarla a tu calendario y recibir la alarma aunque la app esté cerrada.</p>` +
+    rs.map(r => `<div class="card item" data-act="editRoutine" data-id="${r.id}"><div class="ico">${ROUTINE_KINDS[r.kind]||'⏰'}</div><div class="body">
+    <div class="t">${esc(r.title)}${petTag(r)}</div><div class="s">${r.time} · ${r.days.length===7?'Todos los días':[1,2,3,4,5,6,0].filter(d=>r.days.includes(d)).map(d=>DIAS[d]).join(' ')}</div></div>
+    <button class="iconbtn" data-act="icsRoutine" data-id="${r.id}" aria-label="Agregar al calendario">📅</button></div>`).join('');
+}
+
+function viewFotos(){
+  const ps = S.photos.filter(p => S.pet==='all'||p.petId===S.pet).sort((a,b)=> b.date.localeCompare(a.date) || b.id-a.id);
+  if (!ps.length) return `<div class="empty"><div class="big">📷</div>Guarda los mejores momentos de tu mascota con su fecha.<br>Toca <b>+</b> para agregar fotos.</div>`;
+  let h = '', lastMonth = '';
+  const groups = [];
+  for (const p of ps){ const m = p.date.slice(0,7); if (m!==lastMonth){ groups.push({m, items:[]}); lastMonth=m; } groups.at(-1).items.push(p); }
+  for (const g of groups){
+    const [y,mo] = g.m.split('-'); h += `<h3>${['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][+mo-1]} ${y}</h3>`;
+    h += `<div class="grid">${g.items.map(p=>`<div class="ph" data-act="viewPhoto" data-id="${p.id}"><img loading="lazy" src="${blobURL('ph'+p.id,p.blob)}" alt="${esc(p.caption)}"><div class="d">${parseD(p.date).getDate()} ${MES[parseD(p.date).getMonth()]}</div></div>`).join('')}</div>`;
+  }
+  return h;
+}
+
+function viewMascotas(){
+  if (!S.pets.length) return welcome();
+  return S.pets.map(p => {
+    const vac = S.records.filter(r=>r.petId===p.id&&r.type==='vacuna').length;
+    const due = dueItems(p.id).filter(x=>daysUntil(x.due)<0).length;
+    return `<div class="card item" data-act="openPet" data-id="${p.id}"><div class="ico" style="width:56px;height:56px;border-radius:50%;overflow:hidden;font-size:28px">
+      ${p.photo?`<img src="${blobURL('pet'+p.id+'_'+(p.photoV||0),p.photo)}" style="width:100%;height:100%;object-fit:cover">`:petEmoji(p)}</div>
+      <div class="body"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.species,p.breed,ageText(p.birth)].filter(Boolean).join(' · '))}</div>
+      <div class="s">${vac} vacuna${vac===1?'':'s'} registradas</div></div>${due?`<span class="badge b-red">${due} vencida${due>1?'s':''}</span>`:''}</div>`;
+  }).join('');
+}
+
+function viewPet(id){
+  const p = petById(id); if(!p){ S.view=null; return ''; }
+  const recs = S.records.filter(r=>r.petId===id);
+  const lastW = recs.filter(r=>r.type==='peso').sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const nPhotos = S.photos.filter(f=>f.petId===id).length;
+  const dues = dueItems(id).slice(0,5);
+  const vacs = recs.filter(r=>r.type==='vacuna').sort((a,b)=>b.date.localeCompare(a.date));
+  const kv = [['Especie',p.species],['Raza',p.breed],['Sexo',p.sex],['Nacimiento',p.birth&&`${fmtD(p.birth)} (${ageText(p.birth)})`],
+    ['Color',p.color],['Microchip',p.chip],['Esterilizado',p.sterile],['Alergias',p.allergies],['Veterinario',p.vet],['Notas',p.notes]].filter(x=>x[1]);
+  return `<button class="btn sec sm" data-act="back" style="margin:6px 0 14px">← Volver</button>
+    <div class="pet-head">${p.photo?`<img class="pic" src="${blobURL('pet'+p.id+'_'+(p.photoV||0),p.photo)}">`:`<div class="pic">${petEmoji(p)}</div>`}
+    <div><h2>${esc(p.name)}</h2><div class="note">${esc([p.species,p.breed].filter(Boolean).join(' · '))}</div></div></div>
+    <div class="stats"><div class="stat"><b>${p.birth?esc(ageText(p.birth).split(' y ')[0]):'—'}</b><small>Edad</small></div>
+      <div class="stat"><b>${lastW?esc(lastW.value)+' kg':'—'}</b><small>Peso</small></div>
+      <div class="stat"><b>${nPhotos}</b><small>Fotos</small></div></div>
+    ${kv.length?`<div class="card"><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`:''}
+    ${weightChart(id)}
+    <h2>Pendientes</h2>${dues.length?dues.map(dueRow).join(''):'<div class="card note">Sin pendientes.</div>'}
+    <h2>Carnet de vacunas</h2>${vacs.length?`<div class="card">${vacs.map(v=>`<div class="item" style="padding:6px 0" data-act="editRec" data-id="${v.id}">
+      <div class="body"><div class="t">${esc(v.title)}</div><div class="s">${fmtD(v.date)}${v.place?' · '+esc(v.place):''}${v.next?' · refuerzo '+fmtD(v.next):''}</div></div></div>`).join('')}</div>`
+      :'<div class="card note">Sin vacunas registradas.</div>'}
+    <div class="actions"><button class="btn sec" data-act="addRecFor" data-id="${id}">+ Registro de salud</button><button class="btn sec" data-act="sharePet" data-id="${id}">Compartir ficha</button></div>
+    <div class="actions"><button class="btn" data-act="editPet" data-id="${id}">Editar</button><button class="btn danger" data-act="delPet" data-id="${id}">Eliminar</button></div>`;
+}
+
+/* ====================== Formularios ====================== */
+function openSheet(html, onMount){
+  const ov = document.createElement('div'); ov.className='ov';
+  ov.innerHTML = `<div class="sheet">${html}</div>`;
+  ov.addEventListener('click', e => { if (e.target===ov) ov.remove(); });
+  document.body.appendChild(ov); onMount && onMount(ov, () => ov.remove());
+  return ov;
+}
+function field([name,label,type,req,extra], val){
+  const v = val ?? '';
+  if (type==='textarea') return `<label class="f">${label}<textarea name="${name}">${esc(v)}</textarea></label>`;
+  if (type==='select') return `<label class="f">${label}<select name="${name}"><option value="">—</option>${extra.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  return `<label class="f">${label}${req?' *':''}<input name="${name}" type="${type}" ${type==='number'?'step="0.01" inputmode="decimal"':''} value="${esc(v)}" ${req?'required':''} ${typeof extra==='string'?`placeholder="${esc(extra)}"`:''}></label>`;
+}
+function petSelect(cur){
+  if (S.pets.length===1) return `<input type="hidden" name="petId" value="${S.pets[0].id}">`;
+  return `<label class="f">Mascota *<select name="petId" required>${S.pets.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>`;
+}
+const defaultPet = () => S.pet!=='all' ? S.pet : S.pets[0]?.id;
+function formData(form){ const o={}; new FormData(form).forEach((v,k)=>{ if(!(v instanceof File)) o[k]=String(v).trim(); }); return o; }
+
+function petForm(p={}){
+  let newPhoto = null;
+  openSheet(`<h2>${p.id?'Editar':'Nueva'} mascota</h2><form>
+    <div style="display:flex;justify-content:center;margin-bottom:14px"><label style="cursor:pointer;text-align:center">
+      <div id="pp" class="pic" style="width:96px;height:96px;border-radius:50%;overflow:hidden;background:var(--accent-soft);display:grid;place-items:center;font-size:42px;margin:0 auto">
+      ${p.photo?`<img src="${blobURL('pet'+p.id+'_'+(p.photoV||0),p.photo)}" style="width:100%;height:100%;object-fit:cover">`:'📷'}</div>
+      <span class="note">Foto de perfil</span><input type="file" accept="image/*" hidden id="ppIn"></label></div>
+    ${field(['name','Nombre','text',true],p.name)}
+    <div class="row2">${field(['species','Especie','select',false,Object.keys(SPECIES)],p.species)}${field(['sex','Sexo','select',false,['Macho','Hembra']],p.sex)}</div>
+    ${field(['breed','Raza','text'],p.breed)}
+    <div class="row2">${field(['birth','Fecha de nacimiento','date'],p.birth)}${field(['sterile','Esterilizado','select',false,['Sí','No']],p.sterile)}</div>
+    ${field(['color','Color / señas','text'],p.color)}${field(['chip','N° de microchip','text'],p.chip)}
+    ${field(['allergies','Alergias / condiciones','text'],p.allergies)}${field(['vet','Veterinario de cabecera','text',false,'Nombre y teléfono'],p.vet)}
+    ${field(['notes','Notas','textarea'],p.notes)}
+    <div class="actions"><button type="button" class="btn sec" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`,
+  (ov, close) => {
+    ov.querySelector('[data-close]').onclick = close;
+    ov.querySelector('#ppIn').onchange = async e => {
+      const f = e.target.files[0]; if(!f) return; newPhoto = await resizeImage(f, 600, .85);
+      ov.querySelector('#pp').innerHTML = `<img src="${URL.createObjectURL(newPhoto)}" style="width:100%;height:100%;object-fit:cover">`;
+    };
+    ov.querySelector('form').onsubmit = async e => {
+      e.preventDefault(); const d = formData(e.target);
+      const obj = {...p, ...d}; if (newPhoto){ dropURL('pet'+p.id+'_'+(p.photoV||0)); obj.photo = newPhoto; obj.photoV = (p.photoV||0)+1; }
+      const id = await dbPut('pets', obj); if (!p.id && S.pets.length===0) S.pet = id;
+      close(); await loadAll(); render(); toast('Mascota guardada');
+    };
+  });
+}
+
+function recForm(r={}, type){
+  type = r.type || type;
+  if (!type){ // elegir tipo
+    openSheet(`<h2>¿Qué quieres registrar?</h2>${Object.entries(TYPES).map(([k,T])=>`<div class="card item" data-t="${k}" style="cursor:pointer"><div class="ico">${T.icon}</div><div class="body"><div class="t">${T.label}</div></div></div>`).join('')}
+      <button class="btn sec block" data-close>Cancelar</button>`, (ov,close)=>{
+      ov.querySelector('[data-close]').onclick = close;
+      ov.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { close(); recForm({petId:r.petId}, el.dataset.t); });
+    }); return;
+  }
+  const T = TYPES[type]; const vals = {date: today(), ...r};
+  openSheet(`<h2>${T.icon} ${r.id?'Editar':'Nueva'} ${T.label.toLowerCase()}</h2><form>${petSelect(r.petId ?? defaultPet())}
+    ${T.fields.map(f=>field(f, vals[f[0]])).join('')}
+    ${type==='vacuna'||type==='desparasitacion'?`<div class="note" style="margin:-4px 0 10px">Atajo próxima fecha: ${[[1,'1 mes'],[3,'3 meses'],[6,'6 meses'],[12,'1 año']].map(([m,l])=>`<button type="button" class="btn sec sm" data-plus="${m}">+${l}</button>`).join(' ')}</div>`:''}
+    <div class="actions"><button type="button" class="btn sec" data-close>Cancelar</button><button class="btn">Guardar</button></div>
+    ${r.id?`<div class="actions">${(r.next&&T.due)||(type==='cita')?`<button type="button" class="btn sec" data-ics>📅 Al calendario</button>`:''}<button type="button" class="btn danger" data-del>Eliminar</button></div>`:''}</form>`,
+  (ov, close) => {
+    const form = ov.querySelector('form');
+    ov.querySelector('[data-close]').onclick = close;
+    ov.querySelectorAll('[data-plus]').forEach(b => b.onclick = () => {
+      const base = form.date.value ? parseD(form.date.value) : new Date(); base.setMonth(base.getMonth() + +b.dataset.plus); form.next.value = ymd(base);
+    });
+    const del = ov.querySelector('[data-del]'); if (del) del.onclick = async () => { if(!confirm('¿Eliminar este registro?')) return; await dbDel('records', r.id); close(); await loadAll(); render(); };
+    const ics = ov.querySelector('[data-ics]'); if (ics) ics.onclick = () => icsRecord(r);
+    form.onsubmit = async e => {
+      e.preventDefault(); const d = formData(form);
+      if (d.next && d.date && d.next < d.date && type!=='cita'){ alert('La próxima fecha no puede ser anterior a la fecha aplicada.'); return; }
+      const obj = {...r, ...d, type, petId:+d.petId}; if (obj.value && type==='peso') obj.value = String(parseFloat(obj.value.replace(',','.')));
+      await dbPut('records', obj); close(); await loadAll(); render(); toast('Guardado');
+    };
+  });
+}
+
+function routineForm(r={}){
+  let days = r.days ? [...r.days] : [0,1,2,3,4,5,6];
+  openSheet(`<h2>${r.id?'Editar':'Nueva'} tarea de rutina</h2><form>${petSelect(r.petId ?? defaultPet())}
+    ${field(['kind','Tipo','select',false,Object.keys(ROUTINE_KINDS)], r.kind||'Comida')}
+    ${field(['title','Descripción','text',true,'Ej: Desayuno 1 taza, paseo largo'], r.title)}
+    ${field(['time','Hora','time',true], r.time||'08:00')}
+    <label class="f">Días<div class="days">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-d="${d}" class="${days.includes(d)?'on':''}">${DIAS[d]}</button>`).join('')}</div></label>
+    <div class="actions"><button type="button" class="btn sec" data-close>Cancelar</button><button class="btn">Guardar</button></div>
+    ${r.id?`<div class="actions"><button type="button" class="btn danger" data-del>Eliminar</button></div>`:''}</form>`,
+  (ov, close) => {
+    const form = ov.querySelector('form');
+    ov.querySelector('[data-close]').onclick = close;
+    form.kind.onchange = () => { if(!form.title.value) form.title.value = form.kind.value; };
+    ov.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d=+b.dataset.d; days = days.includes(d)?days.filter(x=>x!==d):[...days,d]; b.classList.toggle('on'); });
+    const del = ov.querySelector('[data-del]'); if (del) del.onclick = async () => { if(!confirm('¿Eliminar esta tarea?')) return; await dbDel('routines', r.id); close(); await loadAll(); render(); };
+    form.onsubmit = async e => {
+      e.preventDefault(); if(!days.length){ alert('Elige al menos un día.'); return; }
+      const d = formData(form); await dbPut('routines', {...r, ...d, petId:+d.petId, days:days.sort()});
+      close(); await loadAll(); render(); toast('Rutina guardada');
+    };
+  });
+}
+
+/* ====================== Fotos ====================== */
+async function addPhotos(files){
+  if (!files.length) return;
+  const items = [];
+  for (const f of files) items.push({blob: await resizeImage(f), date: ymd(new Date(f.lastModified||Date.now()))});
+  openSheet(`<h2>📷 ${items.length} foto${items.length>1?'s':''}</h2><form>${petSelect(defaultPet())}
+    <div class="grid" style="margin-bottom:12px">${items.map(it=>`<div class="ph"><img src="${URL.createObjectURL(it.blob)}"></div>`).join('')}</div>
+    ${field(['date','Fecha','date',true], items[0].date)}${items.length>1?'<p class="note" style="margin-top:-6px">Si dejas la fecha sugerida, cada foto conserva la fecha del archivo.</p>':''}
+    ${field(['caption','Descripción','text',false,'Ej: Primer día en casa'])}
+    <div class="actions"><button type="button" class="btn sec" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`,
+  (ov, close) => {
+    const form = ov.querySelector('form'), suggested = items[0].date;
+    ov.querySelector('[data-close]').onclick = close;
+    form.onsubmit = async e => {
+      e.preventDefault(); const d = formData(form);
+      for (const it of items) await dbPut('photos', {petId:+d.petId, blob:it.blob, caption:d.caption, date: d.date===suggested ? it.date : d.date});
+      close(); await loadAll(); render(); toast('Fotos guardadas');
+    };
+  });
+}
+function viewPhoto(id){
+  const p = S.photos.find(x=>x.id===id); if(!p) return;
+  const v = document.createElement('div'); v.className='viewer';
+  v.innerHTML = `<div class="top"><button data-x>✕ Cerrar</button><div style="display:flex;gap:8px"><button data-share>Compartir</button><button data-edit>Editar</button><button data-del>🗑</button></div></div>
+    <img src="${blobURL('ph'+p.id,p.blob)}"><div class="bar"><div class="cap">${esc(p.caption||'')}<small>${fmtD(p.date)} · ${esc(petById(p.petId)?.name||'')}</small></div></div>`;
+  document.body.appendChild(v);
+  v.querySelector('[data-x]').onclick = () => v.remove();
+  v.querySelector('[data-del]').onclick = async () => { if(!confirm('¿Eliminar esta foto?')) return; await dbDel('photos', id); dropURL('ph'+id); v.remove(); await loadAll(); render(); };
+  v.querySelector('[data-share]').onclick = async () => {
+    const file = new File([p.blob], `mascota-${p.date}.jpg`, {type:p.blob.type||'image/jpeg'});
+    if (navigator.canShare?.({files:[file]})) { try{ await navigator.share({files:[file], text:p.caption||''}); }catch(e){} }
+    else download(p.blob, file.name);
+  };
+  v.querySelector('[data-edit]').onclick = () => {
+    openSheet(`<h2>Editar foto</h2><form>${petSelect(p.petId)}${field(['date','Fecha','date',true],p.date)}${field(['caption','Descripción','text'],p.caption)}
+      <div class="actions"><button type="button" class="btn sec" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`, (ov,close)=>{
+      ov.style.zIndex = 65; ov.querySelector('[data-close]').onclick = close;
+      ov.querySelector('form').onsubmit = async e => { e.preventDefault(); const d = formData(e.target);
+        await dbPut('photos', {...p, ...d, petId:+d.petId}); close(); v.remove(); await loadAll(); render(); };
+    });
+  };
+}
+
+/* ====================== Calendario (.ics), compartir y respaldo ====================== */
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); }
+const icsEsc = s => String(s||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+function icsFile(name, ev){
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const body = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MisMascotas//ES','BEGIN:VEVENT',`UID:${Date.now()}-${Math.random().toString(36).slice(2)}@mismascotas`,`DTSTAMP:${stamp}`,...ev,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Recordatorio','TRIGGER:'+(ev.some(l=>l.startsWith('DTSTART;VALUE=DATE'))?'-PT15H':'-PT10M'),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  download(new Blob([body],{type:'text/calendar'}), name);
+}
+function icsRecord(r){
+  const pet = petById(r.petId)?.name || '', T = TYPES[r.type];
+  const due = r.type==='cita' ? r.date : r.next; if(!due) return;
+  const d = due.replace(/-/g,'');
+  let when;
+  if (r.time){ const [h,m]=r.time.split(':'); const end = new Date(parseD(due)); end.setHours(+h+1,+m);
+    when = [`DTSTART:${d}T${h}${m}00`,`DTEND:${ymd(end).replace(/-/g,'')}T${pad(end.getHours())}${pad(end.getMinutes())}00`]; }
+  else { const n = parseD(due); n.setDate(n.getDate()+1); when = [`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${ymd(n).replace(/-/g,'')}`]; }
+  const title = r.type==='cita' ? `${pet}: ${r.title}` : `${pet}: ${T.label} ${r.title}`;
+  icsFile(`${r.type}-${pet}.ics`, [...when, `SUMMARY:${icsEsc(title)}`, r.place?`LOCATION:${icsEsc(r.place)}`:'', `DESCRIPTION:${icsEsc(r.notes)}`].filter(Boolean));
+}
+function icsRoutine(r){
+  const pet = petById(r.petId)?.name || '', [h,m] = r.time.split(':'), d = today().replace(/-/g,'');
+  const by = ['SU','MO','TU','WE','TH','FR','SA'];
+  icsFile(`rutina-${pet}.ics`, [`DTSTART:${d}T${h}${m}00`, `DURATION:PT15M`, `RRULE:FREQ=WEEKLY;BYDAY=${r.days.map(x=>by[x]).join(',')}`, `SUMMARY:${icsEsc(`${pet}: ${r.title}`)}`]);
+}
+async function sharePet(id){
+  const p = petById(id), recs = S.records.filter(r=>r.petId===id).sort((a,b)=>a.date.localeCompare(b.date));
+  let t = `🐾 ${p.name}\n${[p.species,p.breed,p.sex].filter(Boolean).join(' · ')}\n`;
+  if (p.birth) t += `Nacimiento: ${fmtD(p.birth)} (${ageText(p.birth)})\n`;
+  if (p.chip) t += `Microchip: ${p.chip}\n`; if (p.allergies) t += `Alergias: ${p.allergies}\n`;
+  for (const k of ['vacuna','desparasitacion','medicamento']){
+    const xs = recs.filter(r=>r.type===k); if(!xs.length) continue;
+    t += `\n${TYPES[k].plural}:\n` + xs.map(r=>`• ${fmtD(r.date)} – ${r.title}${r.next?` (próxima ${fmtD(r.next)})`:''}`).join('\n') + '\n';
+  }
+  const w = recs.filter(r=>r.type==='peso').at(-1); if (w) t += `\nÚltimo peso: ${w.value} kg (${fmtD(w.date)})\n`;
+  if (navigator.share){ try{ await navigator.share({title:p.name, text:t}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(t); toast('Ficha copiada al portapapeles'); }catch(e){ download(new Blob([t],{type:'text/plain'}), `${p.name}.txt`); }
+}
+const blobToData = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const dataToBlob = async u => (await fetch(u)).blob();
+async function exportBackup(){
+  toast('Preparando respaldo…');
+  const out = {app:'mis-mascotas', version:1, date:new Date().toISOString()};
+  for (const s of STORES){
+    const rows = await dbAll(s);
+    for (const r of rows){ if (r.blob instanceof Blob) r.blob = await blobToData(r.blob); if (r.photo instanceof Blob) r.photo = await blobToData(r.photo); }
+    out[s] = rows;
+  }
+  download(new Blob([JSON.stringify(out)],{type:'application/json'}), `mis-mascotas-respaldo-${today()}.json`);
+  localStorage.setItem('lastBackup', today());
+}
+async function importBackup(file){
+  let data; try{ data = JSON.parse(await file.text()); }catch(e){ alert('Archivo no válido.'); return; }
+  if (data.app!=='mis-mascotas'){ alert('Este archivo no es un respaldo de Mis Mascotas.'); return; }
+  if (!confirm('Esto reemplazará todos los datos actuales por los del respaldo. ¿Continuar?')) return;
+  for (const s of STORES){
+    await dbClear(s);
+    for (const r of (data[s]||[])){ if (typeof r.blob==='string') r.blob = await dataToBlob(r.blob); if (typeof r.photo==='string') r.photo = await dataToBlob(r.photo); await dbPut(s, r); }
+  }
+  urlCache.forEach(u=>URL.revokeObjectURL(u)); urlCache.clear();
+  await loadAll(); S.view=null; render(); toast('Respaldo restaurado');
+}
+function settings(){
+  const lb = localStorage.getItem('lastBackup');
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  openSheet(`<h2>Ajustes</h2>
+    <div class="card"><div class="t" style="font-weight:600">🔔 Notificaciones</div>
+      <p class="note">${perm==='granted'?'Activadas. Recibirás avisos de la rutina y de vacunas pendientes mientras la app esté abierta o en segundo plano reciente.':perm==='denied'?'Bloqueadas en el navegador. Actívalas desde la configuración del sitio.':perm==='unsupported'?'Tu navegador no admite notificaciones.':'Aún no activadas.'}
+      Para alarmas garantizadas con la app cerrada, usa el botón 📅 en rutinas y citas para agregarlas a tu calendario.</p>
+      ${perm==='default'?'<button class="btn sm" data-n>Activar</button>':''}</div>
+    <div class="card"><div class="t" style="font-weight:600">💾 Respaldo</div>
+      <p class="note">Tus datos y fotos se guardan solo en este dispositivo. Descarga un respaldo de vez en cuando para no perderlos o para pasarlos a otro teléfono.${lb?` Último respaldo: ${fmtD(lb)}.`:''}</p>
+      <div class="row2"><button class="btn sm" data-exp>Descargar respaldo</button><button class="btn sec sm" data-imp>Restaurar respaldo</button></div></div>
+    <div class="card"><div class="t" style="font-weight:600">📲 Instalar</div>
+      <p class="note">En Android/Chrome: menú ⋮ → “Instalar app”. En iPhone/Safari: botón Compartir → “Agregar a pantalla de inicio”. Funciona sin conexión.</p></div>
+    <button class="btn sec block" data-close>Cerrar</button>`, (ov,close)=>{
+    ov.querySelector('[data-close]').onclick = close;
+    ov.querySelector('[data-exp]').onclick = exportBackup;
+    ov.querySelector('[data-imp]').onclick = () => $('#importPick').click();
+    const n = ov.querySelector('[data-n]'); if(n) n.onclick = async () => { await askNotif(); close(); settings(); };
+  });
+}
+
+/* ====================== Notificaciones ====================== */
+async function askNotif(){ if(!('Notification' in window)) return; const r = await Notification.requestPermission(); if (r==='granted') { notify('¡Listo!', 'Te avisaremos de las tareas de tus mascotas.'); } render(); }
+async function notify(title, body){
+  if (!('Notification' in window) || Notification.permission!=='granted') return;
+  try{ const reg = await navigator.serviceWorker?.getRegistration(); if (reg) return reg.showNotification(title, {body, icon:'icon-192.png', badge:'icon-192.png', tag:title+body}); }catch(e){}
+  try{ new Notification(title, {body, icon:'icon-192.png'}); }catch(e){}
+}
+const notified = new Set();
+function tick(){
+  const n = new Date(), hm = `${pad(n.getHours())}:${pad(n.getMinutes())}`, t = today();
+  for (const r of S.routines){
+    const k = r.id+'|'+t;
+    if (r.days.includes(n.getDay()) && r.time===hm && !S.logs[k] && !notified.has(k)){
+      notified.add(k); notify(`${ROUTINE_KINDS[r.kind]||'⏰'} ${petById(r.petId)?.name||''}`, r.title);
+    }
+  }
+  if (localStorage.getItem('dueNotified') !== t){
+    const items = dueItems('all').filter(x => daysUntil(x.due) <= 1);
+    if (items.length && 'Notification' in window && Notification.permission==='granted'){
+      localStorage.setItem('dueNotified', t);
+      notify('🐾 Pendientes de salud', items.map(x=>`${petById(x.rec.petId)?.name}: ${x.rec.title} (${daysUntil(x.due)<0?'vencida':daysUntil(x.due)===0?'hoy':'mañana'})`).join('\n'));
+    }
+  }
+  if (S.tab==='hoy' && !S.view && $('#main').dataset.day !== t){ $('#main').dataset.day = t; render(); }
+}
+
+/* ====================== Eventos ====================== */
+document.addEventListener('click', async e => {
+  const tab = e.target.closest('nav.tabs button');
+  if (tab){ S.tab = tab.dataset.tab; S.view = null; localStorage.setItem('tab', S.tab); render(); scrollTo(0,0); return; }
+  const chip = e.target.closest('[data-pet]');
+  if (chip){ S.pet = chip.dataset.pet==='all' ? 'all' : +chip.dataset.pet; localStorage.setItem('pet', JSON.stringify(S.pet)); render(); return; }
+  const sub = e.target.closest('[data-sub]'); if (sub){ S.sub = sub.dataset.sub; render(); return; }
+  const a = e.target.closest('[data-act]'); if (!a || a.closest('.ov')) return;
+  const id = +a.dataset.id;
+  switch (a.dataset.act){
+    case 'addPet': petForm(); break;
+    case 'notif': askNotif(); break;
+    case 'toggleDone': {
+      const k = id+'|'+today();
+      if (S.logs[k]) await dbDel('logs', k); else { const n = new Date(); await dbPut('logs', {id:k, at:`${pad(n.getHours())}:${pad(n.getMinutes())}`}); }
+      await loadAll(); render(); break; }
+    case 'editRec': recForm(S.records.find(r=>r.id===id)); break;
+    case 'addRecFor': recForm({petId:id}); break;
+    case 'editRoutine': if (e.target.closest('[data-act="icsRoutine"]')) break; routineForm(S.routines.find(r=>r.id===id)); break;
+    case 'icsRoutine': e.stopPropagation(); icsRoutine(S.routines.find(r=>r.id===id)); break;
+    case 'viewPhoto': viewPhoto(id); break;
+    case 'openPet': S.view = {type:'pet', id}; render(); scrollTo(0,0); break;
+    case 'back': S.view = null; render(); break;
+    case 'editPet': petForm(petById(id)); break;
+    case 'sharePet': sharePet(id); break;
+    case 'delPet': {
+      const p = petById(id);
+      if (!confirm(`¿Eliminar a ${p.name} y TODOS sus registros, rutinas y fotos? No se puede deshacer.`)) return;
+      for (const [s,list] of [['records',S.records],['routines',S.routines],['photos',S.photos]]) for (const x of list.filter(x=>x.petId===id)) await dbDel(s, x.id);
+      await dbDel('pets', id); S.view = null; if (S.pet===id) S.pet='all'; await loadAll(); render(); break; }
+  }
+});
+$('#fab').onclick = () => {
+  if (!S.pets.length || S.tab==='mascotas') return petForm();
+  if (S.tab==='salud') return recForm({}, S.sub==='todo' ? undefined : S.sub);
+  if (S.tab==='rutina') return routineForm();
+  if (S.tab==='fotos') return $('#filePick').click();
+};
+$('#btnSettings').onclick = settings;
+$('#filePick').onchange = e => { const fs=[...e.target.files]; e.target.value=''; addPhotos(fs); };
+$('#importPick').onchange = e => { const f=e.target.files[0]; e.target.value=''; if(f) importBackup(f); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* ====================== Inicio ====================== */
+(async () => {
+  db = await openDB();
+  if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  await loadAll(); render(); tick(); setInterval(tick, 20000);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
