@@ -73,6 +73,49 @@ footer{color:var(--dim);font-size:14px}
 .bub.them{align-self:flex-start;background:#fff;border-top-left-radius:2px}
 .bub time{display:block;text-align:right;font-size:11px;color:#667781;margin-top:2px}
 @media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.chat{position:static}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 32px}
+.steps li::after{display:none}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 22px;margin-top:30px;align-items:start}
+.ph{display:flex;flex-direction:column;align-items:center}
+.fr{width:100%;max-width:310px;height:590px;border:10px solid #111;border-radius:38px;overflow:hidden;position:relative;background:#f7f4ea;color:#1d2a22;box-shadow:0 12px 30px rgba(0,0,0,.18);font-size:13px;line-height:1.35}
+.cap{margin-top:14px;text-align:center;max-width:300px}
+.cap b{display:block;font-size:17px}
+.cap span{color:var(--dim);font-size:14px}
+.cap i{font-style:normal;display:inline-block;width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--lime);font:400 15px/28px Shrikhand,serif;margin-right:6px}
+.ch{background:#1f3b2d;color:#f6efd8;text-align:center;padding:14px 10px 12px}
+.ch svg{width:60px;height:60px;display:block;margin:0 auto 4px}
+.ch b{font:400 21px/1.1 Shrikhand,serif}
+.ch small{display:block;font-size:11px;opacity:.8;margin-top:3px}
+.pc{background:#fff;border:1px solid #e4dfcf;border-radius:14px;margin:10px 12px;overflow:hidden}
+.pc .pi{height:80px}
+.pc .pi svg{width:100%;height:100%;display:block}
+.pc .pd{padding:9px 11px}
+.pc b{font-size:14px}
+.sz{display:flex;gap:4px;margin:6px 0 8px}
+.sz i{font-style:normal;font-size:10.5px;border:1px solid #e4dfcf;border-radius:7px;padding:2px 6px;white-space:nowrap}
+.sz i.on{background:#1f3b2d;color:#f7f4ea;border-color:#1f3b2d}
+.pb{display:flex;justify-content:space-between;align-items:center}
+.pb>span:first-child{font-weight:800;font-size:16px}
+.stp{display:flex;align-items:center;border-radius:9px;background:#1f3b2d;color:#f7f4ea;font-weight:700}
+.stp i{font-style:normal;width:28px;text-align:center;line-height:28px;position:relative}
+.stp em{font-style:normal;background:#fff;color:#1d2a22;width:26px;text-align:center;line-height:28px}
+.vb{position:absolute;left:10px;right:10px;bottom:12px;background:#1fa855;color:#fff;border-radius:13px;padding:12px 14px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.vb em{font-style:normal;background:rgba(255,255,255,.25);border-radius:99px;padding:0 7px;margin-right:6px}
+.hit::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px solid #d8342c;background:rgba(216,52,44,.15)}
+.hitb::after{content:"";position:absolute;inset:-5px;border-radius:17px;border:2.5px solid #d8342c}
+.dimmer{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sh{position:absolute;left:0;right:0;bottom:0;background:#f7f4ea;border-radius:20px 20px 0 0;padding:16px 14px 14px}
+.sh h4{margin:0 0 4px;font-size:18px}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e4dfcf}
+.ln small{display:block;color:#66705f}
+.ln .stp{background:#fff;color:#1d2a22;border:1px solid #e4dfcf}
+.ln .stp em{border-inline:1px solid #e4dfcf}
+.tt{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding:10px 0 2px}
+.ds{display:flex;justify-content:space-between;color:#66705f}
+.wab{background:#1fa855;color:#fff;border-radius:12px;text-align:center;font-weight:800;padding:12px;margin-top:14px;position:relative;font-size:14px}
+.sh p{font-size:11px;color:#66705f;text-align:center;margin:8px 0 0}
+.fr .chat{border:0;border-radius:0;max-width:none;position:static;height:100%;font-size:13px}
+.fr .chat .msgs{font-size:12.5px;padding:10px}
 @media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "f" "c"}.hf svg{width:44%}}
 @media(prefers-reduced-motion:no-preference){.hf svg{transition:transform .4s}.hf svg:hover{transform:rotate(-2deg)}}
 </style>
@@ -116,8 +159,7 @@ footer{color:var(--dim);font-size:14px}
 <section class="band" style="padding-top:0"><div class="in">
   <h2>Cómo se hace un pedido</h2>
   <p class="lead">El catálogo web ya funciona así. El cliente elige en la página y todo lo demás se conversa por WhatsApp: no hay que instalar nada ni pagar servidores.</p>
-  <div class="flow">
-    <ol class="steps">
+  <ol class="steps">
       <li><b>Abre el catálogo <em class="who">Cliente</em></b><span>Desde el link en Instagram, el estado de WhatsApp o un código QR en la etiqueta trasera de la botella.</span></li>
       <li><b>Elige sabores y tamaños <em class="who">Cliente</em></b><span>Clásico, Peruano, Maracuyá, Mango, Frambuesa, Menta Jengibre o un pack. Toca "Agregar" y ajusta la cantidad con − y +.</span></li>
       <li><b>Revisa su pedido <em class="who">Cliente</em></b><span>Ve cada producto, el total y el despacho "a coordinar". No tiene que llenar formularios.</span></li>
@@ -125,8 +167,7 @@ footer{color:var(--dim);font-size:14px}
       <li><b>Coordinan en el chat <em class="who">Tu amigo</em></b><span>Nombre, despacho o retiro, dirección, día y hora, y forma de pago: efectivo, transferencia o link de pago.</span></li>
       <li><b>Pago y entrega <em class="who">Tu amigo</em></b><span>Confirma el pago, prepara las botellas y entrega o deja listo para retiro. Con WhatsApp Business puede etiquetar cada chat: pendiente, pagado, entregado.</span></li>
     </ol>
-    <div class="chat" id="flowChat" aria-label="Ejemplo de pedido en WhatsApp"></div>
-  </div>
+    <div class="story" id="story"></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
@@ -238,6 +279,31 @@ function apps(n, logo){
       <h3 style="margin-top:12px">Etiqueta trasera</h3><small>Graduación y duración las completa tu amigo.</small></div>`;
 }
 
+function miniGlass(c){
+  return `<svg viewBox="0 0 200 80" preserveAspectRatio="xMidYMid slice"><rect width="200" height="80" fill="${c}" opacity=".35"/><circle cx="150" cy="10" r="30" fill="${c}" opacity=".5"/>
+  <path d="M82 8h36l-5 62a5 5 0 0 1-5 4H92a5 5 0 0 1-5-4Z" fill="#fff" opacity=".6"/><path d="M84 24h32l-4 46a4 4 0 0 1-4 3H92a4 4 0 0 1-4-3Z" fill="${c}"/>
+  <circle cx="117" cy="18" r="10" fill="#cbe36a" stroke="#8fae2c" stroke-width="2"/></svg>`;
+}
+function story(n){
+  const head = `<div class="ch">${logoA(n)}<b>${esc(n.word)} Sour</b><small>Pisco sour hecho en casa</small></div>`;
+  const card1 = (hit) => `<div class="pc"><div class="pi">${miniGlass('#f1edc4')}</div><div class="pd"><b>Pisco Sour Clásico</b>
+    <div class="sz"><i>500 ml</i><i>1 litro</i><i class="on">1,5 litros</i></div>
+    <div class="pb"><span>$13.990</span><span class="stp"><i>−</i><em>2</em><i class="${hit?'hit':''}">+</i></span></div></div></div>`;
+  const card2 = `<div class="pc"><div class="pi">${miniGlass('#efe9cf')}</div><div class="pd"><b>Pisco Sour Peruano</b>
+    <div class="sz"><i class="on">500 ml</i><i>1 litro</i></div>
+    <div class="pb"><span>$6.490</span><span class="stp"><i>−</i><em>2</em><i>+</i></span></div></div></div>`;
+  return `<div class="ph"><div class="fr">${head}${card1(true)}${card2}<div class="vb hitb"><span><em>4</em>Ver pedido</span><span>$40.960</span></div></div>
+      <div class="cap"><b><i>1</i>Revisa y agrega</b><span>Elige sabor y tamaño, toca "Agregar" y ajusta con − y +. Abajo ve cuánto lleva.</span></div></div>
+    <div class="ph"><div class="fr">${head}${card1(false)}<div class="dimmer"></div>
+      <div class="sh"><h4>Tu pedido</h4>
+        <div class="ln"><div><b>Pisco Sour Clásico</b><small>1,5 litros · $27.980</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
+        <div class="ln"><div><b>Pisco Sour Peruano</b><small>500 ml · $12.980</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
+        <div class="tt"><span>Total</span><span>$40.960</span></div><div class="ds"><span>Despacho</span><span>A coordinar</span></div>
+        <div class="wab hitb">Pedir por WhatsApp</div><p>Nombre, entrega, día y pago se coordinan por WhatsApp.<br>Venta solo a mayores de 18 años.</p></div></div>
+      <div class="cap"><b><i>2</i>Revisa el carrito</b><span>Ve el total, corrige cantidades y toca "Pedir por WhatsApp".</span></div></div>
+    <div class="ph"><div class="fr"><div class="chat" id="flowChat" aria-label="Ejemplo de pedido en WhatsApp"></div></div>
+      <div class="cap"><b><i>3</i>Envía y coordina</b><span>El pedido llega escrito. Se completan los datos de entrega y pago en el chat.</span></div></div>`;
+}
 function render(){
   const n = NAMES[st.name];
   document.getElementById('title').textContent = `${n.word} Sour`;
@@ -246,6 +312,7 @@ function render(){
   document.getElementById('logos').innerHTML = Object.entries(LOGOS).map(([k,L]) =>
     `<div class="card"><div class="logo ${k===st.logo?'on':''}" data-logo="${k}" role="button" tabindex="0" aria-label="Ver logo ${k} en la botella">${LOGO_FN[k](n)}</div><h3>${L.t}</h3><p style="margin:0;color:var(--dim)">${L.d}</p></div>`).join('');
   document.getElementById('apps').innerHTML = apps(n, st.logo);
+  document.getElementById('story').innerHTML = story(n);
   document.getElementById('flowChat').innerHTML = `<div class="top">${LOGO_FN[st.logo==='B'?'A':st.logo](n)}<div><b>${esc(n.word)} Sour</b><small>Ejemplo de conversación</small></div></div>
     <div class="msgs"><div class="bub me">¡Hola! 👋 Quiero hacer este pedido:
 
