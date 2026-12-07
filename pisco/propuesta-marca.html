@@ -1,0 +1,226 @@
+<title>Malcriado Sour · Propuesta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a small craft brand being pitched to a friend
+   IDEA the actual 1 L glass bottle with its label, as it would sit on the counter
+   PICTURE two bottles (like the photo) wearing the selected logo, large in the hero
+   COLOUR deep pisco-bottle green ground, lime + lemon, devil red accent, black cap
+   TYPE Shrikhand for the wordmark, Figtree for text
+   LAYOUT laptop: title+controls left, bottles right on a green band; phone: title, bottles, controls */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#0f1813);--ink:light-dark(#18241c,#eef1e6);--dim:light-dark(#5c6a5f,#a3b0a4);--card:light-dark(#ffffff,#17241c);--line:light-dark(#e6e1cf,#2a3a2f);
+  --deep:#1f3b2d;--lime:#b5d334;--lemon:#ece35a;--red:#d8342c;--cream:#f6efd8;--cap:#15171a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:var(--deep);color:var(--cream);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"t f" "c f";gap:8px 40px;align-items:start}
+.ht{grid-area:t;align-self:end}.hc{grid-area:c}.hf{grid-area:f}
+h1{font:400 clamp(44px,6vw,76px)/1.02 Shrikhand,serif;margin:0;letter-spacing:-.01em}
+.hero p{font-size:18px;margin:14px 0 0;max-width:30em;opacity:.9}
+.ctl{margin-top:22px}.ctl b{display:block;font-size:14px;font-weight:600;margin-bottom:8px;opacity:.85}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(246,239,216,.4);background:transparent;color:var(--cream);cursor:pointer}
+.seg button:hover{border-color:var(--cream)}
+.seg button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--deep)}
+.seg button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.hf{display:flex;justify-content:center;gap:2%;align-items:flex-end}
+.hf svg{width:46%;max-width:260px;height:auto}
+.note{font-size:14px;opacity:.75;margin-top:18px}
+h2{font:400 clamp(30px,3.6vw,44px)/1.05 Shrikhand,serif;margin:0 0 8px;color:light-dark(var(--deep),var(--lime))}
+.lead{color:var(--dim);margin:0 0 26px;max-width:46em}
+.cols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{margin:0 0 6px;font-size:20px}
+.card ul{margin:10px 0 0;padding-left:20px}.card li{margin:4px 0}
+.pick{display:inline-block;font-size:13px;font-weight:800;background:var(--lime);color:var(--deep);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.logo{background:var(--cream);border-radius:14px;padding:18px;display:grid;place-items:center;margin-bottom:14px;cursor:pointer;border:3px solid transparent}
+.logo.on{border-color:var(--lime)}
+.logo svg{width:min(100%,230px);height:auto}
+.apps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:stretch}
+.app{display:flex;flex-direction:column;align-items:center;text-align:center}
+.app svg{width:190px;height:190px}
+.app small{color:var(--dim)}
+.back{background:var(--cream);color:#2a2a22;border-radius:12px;padding:16px 18px;font-size:13px;line-height:1.5;text-align:left;width:100%;max-width:300px;border:1px dashed #b9b08e}
+.back strong{font:400 20px Shrikhand,serif;color:var(--deep);display:block;margin-bottom:4px}
+.blank{display:inline-block;min-width:3.2em;border-bottom:1.5px solid #8a8268}
+.sw{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.sw div{border-radius:14px;padding:70px 12px 12px;font-size:14px;font-weight:600;border:1px solid var(--line)}
+.sw span{display:block;font-weight:400;opacity:.8}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.check li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 50px;position:relative}
+.check li::before{content:"";position:absolute;left:16px;top:16px;width:20px;height:20px;border:2px solid var(--lime);border-radius:6px}
+footer{color:var(--dim);font-size:14px}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "f" "c"}.hf svg{width:44%}}
+@media(prefers-reduced-motion:no-preference){.hf svg{transition:transform .4s}.hf svg:hover{transform:rotate(-2deg)}}
+</style>
+
+<header class="band hero"><div class="in">
+  <div class="ht"><h1 id="title">Malcriado Sour</h1>
+    <p>Propuesta de nombre, logo y etiqueta para las botellas de vidrio de 1 litro con tapa negra.</p></div>
+  <div class="hf" id="bottles" aria-label="Botellas con la etiqueta propuesta"></div>
+  <div class="hc">
+    <div class="ctl"><b>Nombre</b><div class="seg" id="segName">
+      <button data-name="malcriado">Malcriado Sour</button><button data-name="malportado">Mal Portado Sour</button></div></div>
+    <div class="ctl"><b>Logo</b><div class="seg" id="segLogo">
+      <button data-logo="A">A · Limón diablito</button><button data-logo="B">B · Letras</button><button data-logo="C">C · Sello tapa</button></div></div>
+    <p class="note">Toca las opciones: las botellas y toda la propuesta cambian.</p>
+  </div>
+</div></header>
+
+<section class="band"><div class="in">
+  <h2>El nombre</h2>
+  <p class="lead">Los dos juegan con lo mismo: un pisco sour con carácter, que no se porta bien. La diferencia está en lo fácil que es recordarlo y escribirlo.</p>
+  <div class="cols">
+    <div class="card"><span class="pick">Recomendado</span><h3>Malcriado Sour</h3>
+      <ul><li>Una sola palabra: no hay dudas al buscarlo o etiquetarlo.</li><li>Corto para Instagram y dominio: @malcriadosour, malcriadosour.cl.</li><li>El "malcriado" es el trago, no quien lo toma: suena simpático, no ofensivo.</li></ul></div>
+    <div class="card"><h3>Mal Portado Sour</h3>
+      <ul><li>Muy cercano y chileno, se entiende al tiro.</li><li>La gente lo escribirá de varias formas: malportado, mal_portado, mal portado.</li><li>Más largo en la etiqueta y en el usuario de redes.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Tres logos</h2>
+  <p class="lead">Toca un logo para verlo en las botellas. Son una base: un diseñador puede afinar el que elijan.</p>
+  <div class="cols" id="logos"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Así se ve aplicado</h2>
+  <p class="lead">El mismo logo en la tapa, en el perfil de redes y en la etiqueta trasera con la información del producto.</p>
+  <div class="apps" id="apps"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Colores y letras</h2>
+  <p class="lead">Salen del mismo trago: limón de pica, la espuma, el verde de la botella y un toque rojo de "malcriado". Son los colores del catálogo web, así todo combina.</p>
+  <div class="sw">
+    <div style="background:#1f3b2d;color:#f6efd8">Verde botella<span>#1F3B2D</span></div>
+    <div style="background:#b5d334;color:#1f3b2d">Lima<span>#B5D334</span></div>
+    <div style="background:#ece35a;color:#1f3b2d">Limón de pica<span>#ECE35A</span></div>
+    <div style="background:#f6efd8;color:#1f3b2d">Espuma<span>#F6EFD8</span></div>
+    <div style="background:#d8342c;color:#fff">Rojo travieso<span>#D8342C</span></div>
+  </div>
+  <div class="cols" style="margin-top:18px">
+    <div class="card"><div style="font:400 38px/1.1 Shrikhand,serif;color:light-dark(#1f3b2d,#b5d334)" id="typeSample">Malcriado</div><small style="color:var(--dim)">Shrikhand: para el nombre, gruesa y juguetona.</small></div>
+    <div class="card"><div style="font:800 26px/1.2 Figtree,sans-serif;letter-spacing:.2em">SOUR · 1 LITRO</div><small style="color:var(--dim)">Figtree: para textos, precios e información.</small></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Antes de decidir</h2>
+  <ul class="check">
+    <li><b>Revisar Instagram:</b> que el usuario esté libre antes de imprimir nada.</li>
+    <li><b>Buscar la marca en INAPI</b> (inapi.cl): confirmar que nadie registró el nombre para bebidas alcohólicas.</li>
+    <li><b>Imprimir una etiqueta de prueba</b> en papel adhesivo resistente al agua y pegarla en una botella fría: la condensación despega el papel común.</li>
+    <li><b>Etiquetado obligatorio:</b> si la venta se formaliza, las bebidas alcohólicas deben llevar graduación y advertencias sanitarias en la etiqueta. Conviene consultarlo antes de la impresión final.</li>
+  </ul>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="in">Propuesta de marca en borrador, para conversarla. Graduación y días de duración quedan en blanco para completarlos.</div></footer>
+
+<script>
+{
+const NAMES = {malcriado:{word:'Malcriado', up:'MALCRIADO', handle:'malcriadosour'}, malportado:{word:'Mal Portado', up:'MAL PORTADO', handle:'malportadosour'}};
+const LOGOS = {
+  A:{t:'A · Limón diablito', d:'Un limón de pica con cuernitos y sonrisa de travieso, dentro de un sello redondo. Es la opción con más personalidad: funciona como mascota y se reconoce de lejos.'},
+  B:{t:'B · Letras', d:'El nombre escrito grande, inclinado y subrayado, con dos cuernitos en la primera letra. Es el más fácil de leer en la botella.'},
+  C:{t:'C · Sello tapa', d:'Una "M" lima sobre negro, pensada para un sticker redondo en la tapa negra. Se ve sobrio y sirve de foto de perfil.'},
+};
+const st = {name:'malcriado', logo:'A'};
+try{ const s = JSON.parse(localStorage.getItem('mc-prop')||'{}'); if(NAMES[s.name]) st.name=s.name; if(LOGOS[s.logo]) st.logo=s.logo; }catch(e){}
+let uid = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const horns = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#d8342c"><path d="M-14 6q-8-18 2-30q-1 14 9 22z"/><path d="M14 6q8-18-2-30q1 14-9 22z"/></g>`;
+
+function logoA(n){
+  const i = ++uid;
+  return `<svg viewBox="0 0 200 200"><defs><path id="ta${i}" d="M28 100a72 72 0 0 1 144 0"/><path id="tb${i}" d="M20 100a80 80 0 0 0 160 0"/></defs>
+  <circle cx="100" cy="100" r="96" fill="#1f3b2d"/><circle cx="100" cy="100" r="86" fill="none" stroke="#f6efd8" stroke-width="1.5"/>
+  <text font-family="Figtree" font-weight="800" font-size="17" letter-spacing="3" fill="#f6efd8"><textPath href="#ta${i}" startOffset="50%" text-anchor="middle">${esc(n.up)}</textPath></text>
+  <text font-family="Figtree" font-weight="600" font-size="11" letter-spacing="2.5" fill="#b5d334"><textPath href="#tb${i}" startOffset="50%" text-anchor="middle">SOUR · HECHO EN CASA</textPath></text>
+  ${horns(100,84,1.1)}
+  <ellipse cx="62" cy="112" rx="7" ry="5" fill="#d9cf3c"/><ellipse cx="138" cy="112" rx="7" ry="5" fill="#d9cf3c"/>
+  <ellipse cx="100" cy="112" rx="38" ry="31" fill="#ece35a"/><ellipse cx="90" cy="100" rx="14" ry="7" fill="#fff" opacity=".35"/>
+  <g stroke="#1f3b2d" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M80 99l12 5M120 99l-12 5"/><path d="M83 110q6-5 12 0M105 110q6-5 12 0"/><path d="M89 124q13 9 25-5"/></g>
+  <circle cx="89" cy="111" r="2.6" fill="#1f3b2d"/><circle cx="111" cy="111" r="2.6" fill="#1f3b2d"/></svg>`;
+}
+function logoB(n){
+  return `<svg viewBox="0 0 200 200"><g transform="rotate(-7 100 100)">
+  <path d="M24 128Q100 140 178 116" stroke="#d8342c" stroke-width="5" stroke-linecap="round" fill="none"/>
+  ${horns(36,66,.8)}
+  <text x="100" y="114" text-anchor="middle" font-family="Shrikhand" font-size="46" fill="#1f3b2d" textLength="176" lengthAdjust="spacingAndGlyphs">${esc(n.word)}</text></g>
+  <text x="96" y="168" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="22" letter-spacing="9" fill="#1f3b2d">SOUR</text>
+  <g transform="translate(166 160)"><circle r="14" fill="#b5d334" stroke="#7f9a1c" stroke-width="2.5"/><path d="M0-12v24M-12 0h24M-8.5-8.5l17 17M8.5-8.5l-17 17" stroke="#7f9a1c" stroke-width="1.3"/></g></svg>`;
+}
+function logoC(n){
+  return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#15171a"/><circle cx="100" cy="100" r="86" fill="none" stroke="#b5d334" stroke-width="2"/>
+  ${horns(100,54,1)}
+  <text x="100" y="132" text-anchor="middle" font-family="Shrikhand" font-size="88" fill="#b5d334">M</text>
+  <text x="102" y="162" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="14" letter-spacing="6" fill="#f6efd8">SOUR</text></svg>`;
+}
+const LOGO_FN = {A:logoA, B:logoB, C:logoC};
+
+function bottle(n, logo, tilt){
+  const i = ++uid, inner = LOGO_FN[logo](n).replace('<svg viewBox="0 0 200 200">','').replace(/<\/svg>$/,'');
+  const body = 'M72 60L72 92C72 122 30 140 28 186L28 398Q28 420 50 420L150 420Q172 420 172 398L172 186C170 140 128 122 128 92L128 60Z';
+  return `<svg viewBox="0 0 200 446" style="transform:rotate(${tilt}deg)" role="img" aria-label="Botella de 1 litro con logo ${logo}"><defs>
+  <clipPath id="cb${i}"><path d="${body}"/></clipPath>
+  <linearGradient id="lq${i}" x1="0" x2="1"><stop offset="0" stop-color="#d9cb7a"/><stop offset=".5" stop-color="#f1e8b3"/><stop offset="1" stop-color="#cfc06d"/></linearGradient>
+  <linearGradient id="gl${i}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".2" stop-color="#fff" stop-opacity=".08"/><stop offset=".85" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs>
+  <ellipse cx="100" cy="428" rx="82" ry="10" fill="#000" opacity=".25"/>
+  <g clip-path="url(#cb${i})"><rect x="0" y="150" width="200" height="300" fill="url(#lq${i})"/><rect x="0" y="146" width="200" height="22" fill="#fbf7e6"/></g>
+  <path d="${body}" fill="url(#gl${i})" stroke="#fff" stroke-opacity=".65" stroke-width="2.5"/>
+  <rect x="36" y="214" width="128" height="168" rx="12" fill="#f6efd8"/>
+  <svg x="44" y="222" width="112" height="112" viewBox="0 0 200 200">${inner}</svg>
+  <text x="100" y="354" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="11" letter-spacing="2" fill="#1f3b2d">PISCO SOUR</text>
+  <text x="100" y="370" text-anchor="middle" font-family="Figtree" font-weight="600" font-size="10" fill="#5c6a5f">1 litro · artesanal</text>
+  <rect x="64" y="12" width="72" height="50" rx="8" fill="#15171a"/>
+  <g stroke="#2a2d31" stroke-width="2">${[0,1,2,3,4,5,6,7].map(k=>`<path d="M${72+k*8} 16v42"/>`).join('')}</g>
+  <rect x="70" y="16" width="7" height="42" rx="3" fill="#fff" opacity=".14"/>
+  <rect x="62" y="56" width="76" height="9" rx="3" fill="#0c0d0f"/></svg>`;
+}
+
+function apps(n, logo){
+  const inner = LOGO_FN.C(n).replace('<svg viewBox="0 0 200 200">','').replace(/<\/svg>$/,'');
+  const prof = LOGO_FN[logo](n).replace('<svg viewBox="0 0 200 200">','').replace(/<\/svg>$/,'');
+  return `<div class="card app"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#15171a"/>
+      ${[...Array(36)].map((_,k)=>{const a=k*10*Math.PI/180;return `<path d="M${100+90*Math.cos(a)} ${100+90*Math.sin(a)}L${100+96*Math.cos(a)} ${100+96*Math.sin(a)}" stroke="#2a2d31" stroke-width="2"/>`}).join('')}
+      <svg x="28" y="28" width="144" height="144" viewBox="0 0 200 200">${inner}</svg></svg>
+      <h3>Sticker de tapa</h3><small>Redondo de 4 cm sobre la tapa negra. Usa el logo C en todas las opciones.</small></div>
+    <div class="card app"><svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="95" fill="none" stroke="#d8342c" stroke-width="5"/><circle cx="100" cy="100" r="88" fill="#f6efd8"/>
+      <svg x="${logo==='B'?22:14}" y="${logo==='B'?22:14}" width="${logo==='B'?156:172}" height="${logo==='B'?156:172}" viewBox="0 0 200 200">${prof}</svg></svg>
+      <h3>@${esc(n.handle)}</h3><small>Foto de perfil para Instagram y WhatsApp Business.</small></div>
+    <div class="card app"><div class="back"><strong>${esc(n.word)} Sour</strong>
+      Pisco sour artesanal, hecho en casa.<br><b>Ingredientes:</b> pisco, jugo de limón de pica, jarabe de azúcar, amargo de angostura.<br>
+      <b>Contenido:</b> 1 L · <b>Graduación:</b> <span class="blank"></span> % vol.<br>
+      Mantener refrigerado. Consumir dentro de <span class="blank"></span> días. Agitar antes de servir.<br>
+      <b>Venta prohibida a menores de 18 años.</b></div>
+      <h3 style="margin-top:12px">Etiqueta trasera</h3><small>Graduación y duración las completa tu amigo.</small></div>`;
+}
+
+function render(){
+  const n = NAMES[st.name];
+  document.getElementById('title').textContent = `${n.word} Sour`;
+  document.getElementById('typeSample').textContent = n.word;
+  document.getElementById('bottles').innerHTML = bottle(n, st.logo, -3) + bottle(n, st.logo, 2);
+  document.getElementById('logos').innerHTML = Object.entries(LOGOS).map(([k,L]) =>
+    `<div class="card"><div class="logo ${k===st.logo?'on':''}" data-logo="${k}" role="button" tabindex="0" aria-label="Ver logo ${k} en la botella">${LOGO_FN[k](n)}</div><h3>${L.t}</h3><p style="margin:0;color:var(--dim)">${L.d}</p></div>`).join('');
+  document.getElementById('apps').innerHTML = apps(n, st.logo);
+  document.querySelectorAll('[data-name]').forEach(b => b.setAttribute('aria-pressed', b.dataset.name===st.name));
+  document.querySelectorAll('#segLogo [data-logo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.logo===st.logo));
+  try{ localStorage.setItem('mc-prop', JSON.stringify(st)); }catch(e){}
+}
+document.addEventListener('click', e => {
+  const nb = e.target.closest('[data-name]'); if (nb){ st.name = nb.dataset.name; render(); return; }
+  const lb = e.target.closest('[data-logo]'); if (lb){ st.logo = lb.dataset.logo; render(); if (lb.classList.contains('logo')) document.querySelector('.hero').scrollIntoView({behavior:'smooth'}); }
+});
+document.addEventListener('keydown', e => { const lb = e.target.closest?.('.logo[data-logo]'); if (lb && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); lb.click(); } });
+render();
+if (document.fonts) document.fonts.ready.then(render);
+}
+</script>
