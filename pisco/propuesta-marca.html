@@ -161,7 +161,7 @@ footer{color:var(--dim);font-size:14px}
   <p class="lead">El catálogo web ya funciona así. El cliente elige en la página y todo lo demás se conversa por WhatsApp: no hay que instalar nada ni pagar servidores.</p>
   <ol class="steps">
       <li><b>Abre el catálogo <em class="who">Cliente</em></b><span>Desde el link en Instagram, el estado de WhatsApp o un código QR en la etiqueta trasera de la botella.</span></li>
-      <li><b>Elige sabores y tamaños <em class="who">Cliente</em></b><span>Clásico, Peruano, Maracuyá, Mango, Frambuesa, Menta Jengibre o un pack. Toca "Agregar" y ajusta la cantidad con − y +.</span></li>
+      <li><b>Elige sabores y tamaños <em class="who">Cliente</em></b><span>Botellas de vidrio de 1 litro a $10.000: Clásico, Peruano, Maracuyá, Mango, Frambuesa, Menta Jengibre, o un pack. Toca "Agregar" y ajusta la cantidad con − y +.</span></li>
       <li><b>Revisa su pedido <em class="who">Cliente</em></b><span>Ve cada producto, el total y el despacho "a coordinar". No tiene que llenar formularios.</span></li>
       <li><b>Toca "Pedir por WhatsApp" <em class="who">Cliente</em></b><span>Se abre el chat con el pedido ya escrito y solo debe enviarlo.</span></li>
       <li><b>Coordinan en el chat <em class="who">Tu amigo</em></b><span>Nombre, despacho o retiro, dirección, día y hora, y forma de pago: efectivo, transferencia o link de pago.</span></li>
@@ -287,18 +287,18 @@ function miniGlass(c){
 function story(n){
   const head = `<div class="ch">${logoA(n)}<b>${esc(n.word)} Sour</b><small>Pisco sour hecho en casa</small></div>`;
   const card1 = (hit) => `<div class="pc"><div class="pi">${miniGlass('#f1edc4')}</div><div class="pd"><b>Pisco Sour Clásico</b>
-    <div class="sz"><i>500 ml</i><i>1 litro</i><i class="on">1,5 litros</i></div>
-    <div class="pb"><span>$13.990</span><span class="stp"><i>−</i><em>2</em><i class="${hit?'hit':''}">+</i></span></div></div></div>`;
-  const card2 = `<div class="pc"><div class="pi">${miniGlass('#efe9cf')}</div><div class="pd"><b>Pisco Sour Peruano</b>
-    <div class="sz"><i class="on">500 ml</i><i>1 litro</i></div>
-    <div class="pb"><span>$6.490</span><span class="stp"><i>−</i><em>2</em><i>+</i></span></div></div></div>`;
-  return `<div class="ph"><div class="fr">${head}${card1(true)}${card2}<div class="vb hitb"><span><em>4</em>Ver pedido</span><span>$40.960</span></div></div>
+    <div class="sz"><i class="on">1 litro · botella de vidrio</i></div>
+    <div class="pb"><span>$10.000</span><span class="stp"><i>−</i><em>2</em><i class="${hit?'hit':''}">+</i></span></div></div></div>`;
+  const card2 = `<div class="pc"><div class="pi">${miniGlass('#f6c445')}</div><div class="pd"><b>Maracuyá Sour</b>
+    <div class="sz"><i class="on">1 litro · botella de vidrio</i></div>
+    <div class="pb"><span>$10.000</span><span class="stp"><i>−</i><em>2</em><i>+</i></span></div></div></div>`;
+  return `<div class="ph"><div class="fr">${head}${card1(true)}${card2}<div class="vb hitb"><span><em>4</em>Ver pedido</span><span>$40.000</span></div></div>
       <div class="cap"><b><i>1</i>Revisa y agrega</b><span>Elige sabor y tamaño, toca "Agregar" y ajusta con − y +. Abajo ve cuánto lleva.</span></div></div>
     <div class="ph"><div class="fr">${head}${card1(false)}<div class="dimmer"></div>
       <div class="sh"><h4>Tu pedido</h4>
-        <div class="ln"><div><b>Pisco Sour Clásico</b><small>1,5 litros · $27.980</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
-        <div class="ln"><div><b>Pisco Sour Peruano</b><small>500 ml · $12.980</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
-        <div class="tt"><span>Total</span><span>$40.960</span></div><div class="ds"><span>Despacho</span><span>A coordinar</span></div>
+        <div class="ln"><div><b>Pisco Sour Clásico</b><small>1 litro · $20.000</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
+        <div class="ln"><div><b>Maracuyá Sour</b><small>1 litro · $20.000</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
+        <div class="tt"><span>Total</span><span>$40.000</span></div><div class="ds"><span>Despacho</span><span>A coordinar</span></div>
         <div class="wab hitb">Pedir por WhatsApp</div><p>Nombre, entrega, día y pago se coordinan por WhatsApp.<br>Venta solo a mayores de 18 años.</p></div></div>
       <div class="cap"><b><i>2</i>Revisa el carrito</b><span>Ve el total, corrige cantidades y toca "Pedir por WhatsApp".</span></div></div>
     <div class="ph"><div class="fr"><div class="chat" id="flowChat" aria-label="Ejemplo de pedido en WhatsApp"></div></div>
@@ -316,10 +316,10 @@ function render(){
   document.getElementById('flowChat').innerHTML = `<div class="top">${LOGO_FN[st.logo==='B'?'A':st.logo](n)}<div><b>${esc(n.word)} Sour</b><small>Ejemplo de conversación</small></div></div>
     <div class="msgs"><div class="bub me">¡Hola! 👋 Quiero hacer este pedido:
 
-• 2 x Pisco Sour Clásico (1,5 litros) — $27.980
-• 2 x Pisco Sour Peruano (500 ml) — $12.980
+• 2 x Pisco Sour Clásico (1 litro) — $20.000
+• 2 x Maracuyá Sour (1 litro) — $20.000
 
-<b>Total: $40.960</b>
+<b>Total: $40.000</b>
 Despacho: A coordinar
 
 Para coordinar la entrega:

@@ -58,6 +58,9 @@
   .buy .qty span{min-width:38px;font-size:17px}
   .note{color:var(--dim);font-size:13px;line-height:1.5;text-align:center;margin:12px 0 0}
   .soldout{opacity:.55}
+  .ref{margin:0;font-size:13px;font-weight:600;color:var(--brand)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ref{color:var(--lime)}}
+  :root[data-theme="dark"] .ref{color:var(--lime)}
 
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
     background:linear-gradient(transparent,var(--bg) 35%)}
@@ -111,6 +114,7 @@ const CONFIG = {
   // Número de WhatsApp con código de país, SIN "+", espacios ni guiones. Ej Chile: 56912345678
   whatsapp: '56948488087',
   moneda: 'CLP',
+  envase: 'Botella de vidrio de 1 litro',
   zonas: 'Despacho a domicilio y retiro',         // texto que aparece arriba
   costoDespacho: 'A coordinar',                    // número (ej: 3000) o texto (ej: 'A coordinar')
   pedidoMinimo: 0,                                 // 0 = sin mínimo
@@ -120,31 +124,32 @@ const CONFIG = {
 
 // Productos: precio por cada formato. "foto" es opcional (ruta o URL de una imagen).
 // "color" pinta el vaso dibujado si no hay foto. agotado: true lo muestra sin poder pedirlo.
+const L1 = '1 litro · botella de vidrio';
 const PRODUCTOS = [
-  { id:'clasico', nombre:'Pisco Sour Clásico', categoria:'Clásicos', etiqueta:'Más vendido', color:'#f1edc4',
+  { id:'clasico', nombre:'Pisco Sour Clásico', categoria:'Clásicos', etiqueta:'Más vendido', color:'#efe7b0',
     desc:'La receta de siempre: pisco, limón de pica, jarabe y un toque de amargo de angostura.',
-    formatos:[['500 ml',5990],['1 litro',9990],['1,5 litros',13990]] },
+    ref:'Rinde unas 6 copas', formatos:[[L1,10000]] },
   { id:'peruano', nombre:'Pisco Sour Peruano', categoria:'Clásicos', color:'#efe9cf',
     desc:'Con clara de huevo para una espuma suave y cremosa.',
-    formatos:[['500 ml',6490],['1 litro',10990]] },
+    ref:'Rinde unas 6 copas', formatos:[[L1,10000]] },
   { id:'maracuya', nombre:'Maracuyá Sour', categoria:'Sabores', etiqueta:'Nuevo', color:'#f6c445',
     desc:'Pulpa natural de maracuyá, refrescante y frutal.',
-    formatos:[['500 ml',6490],['1 litro',10990],['1,5 litros',14990]] },
+    ref:'Rinde unas 6 copas', formatos:[[L1,10000]] },
   { id:'mango', nombre:'Mango Sour', categoria:'Sabores', color:'#f5a43a',
     desc:'Dulce y tropical, con mango natural.',
-    formatos:[['500 ml',6490],['1 litro',10990]] },
+    ref:'Rinde unas 6 copas', formatos:[[L1,10000]] },
   { id:'frambuesa', nombre:'Frambuesa Sour', categoria:'Sabores', color:'#d9466a',
     desc:'Frambuesas naturales con un final ácido.',
-    formatos:[['500 ml',6490],['1 litro',10990]] },
+    ref:'Rinde unas 6 copas', formatos:[[L1,10000]] },
   { id:'jengibre', nombre:'Sour Menta Jengibre', categoria:'Sabores', color:'#bfe08a',
     desc:'Menta fresca y jengibre para los que buscan algo distinto.',
-    formatos:[['500 ml',6990],['1 litro',11490]] },
-  { id:'pack', nombre:'Pack Degustación', categoria:'Packs', etiqueta:'Ideal para regalar', color:'#e9d8a6',
-    desc:'4 botellas de 250 ml: Clásico, Maracuyá, Mango y Frambuesa.',
-    formatos:[['Pack 4 x 250 ml',12990]] },
-  { id:'fiesta', nombre:'Pack Fiesta', categoria:'Packs', color:'#f1edc4',
-    desc:'3 litros de Clásico + 1 litro del sabor que elijas (indícalo en el comentario).',
-    formatos:[['4 litros',36990]] },
+    ref:'Rinde unas 6 copas', formatos:[[L1,10000]] },
+  { id:'duo', nombre:'Pack Dúo', categoria:'Packs', etiqueta:'Ahorras $1.000', color:'#efe7b0', botellas:2,
+    desc:'Dos botellas de 1 litro del sabor que quieras (indícalo en WhatsApp).',
+    ref:'Rinde unas 12 copas', formatos:[['2 botellas de 1 litro',19000]] },
+  { id:'fiesta', nombre:'Pack Fiesta', categoria:'Packs', etiqueta:'Ahorras $2.000', color:'#f6c445', botellas:4,
+    desc:'Cuatro botellas de 1 litro para cumpleaños y asados. Combina los sabores que quieras.',
+    ref:'Rinde unas 24 copas', formatos:[['4 botellas de 1 litro',38000]] },
 ];
 /* ===================================================================== */
 </script>
@@ -192,23 +197,35 @@ cart = cart.filter(l => PRODUCTOS.find(p => p.id===l.id)?.formatos[l.f]);
 const pick = {};                                   // formato elegido por producto
 let filtro = 'Todos';
 
-function glass(color){
-  return `<svg viewBox="0 0 200 150" width="100%" height="100%" aria-hidden="true">
-    <rect width="200" height="150" fill="${color}" opacity=".35"/>
-    <circle cx="160" cy="28" r="40" fill="${color}" opacity=".5"/>
-    <path d="M70 30h60l-8 82a8 8 0 0 1-8 7H86a8 8 0 0 1-8-7Z" fill="#fff" opacity=".6"/>
-    <path d="M73 52h54l-6 60a6 6 0 0 1-6 5H85a6 6 0 0 1-6-5Z" fill="${color}"/>
-    <path d="M73 52h54l-1 11H74Z" fill="#fff" opacity=".85"/>
-    <circle cx="128" cy="42" r="16" fill="#cbe36a" stroke="#8fae2c" stroke-width="3"/>
-    <path d="M128 28v28M114 42h28M118 32l20 20M138 32l-20 20" stroke="#8fae2c" stroke-width="1.5"/>
-  </svg>`;
+let bid = 0;
+function bottleShape(x, y, sc, color){
+  const i = ++bid, body = 'M72 60L72 92C72 122 30 140 28 186L28 398Q28 420 50 420L150 420Q172 420 172 398L172 186C170 140 128 122 128 92L128 60Z';
+  return `<g transform="translate(${x} ${y}) scale(${sc})">
+    <defs><clipPath id="bc${i}"><path d="${body}"/></clipPath></defs>
+    <ellipse cx="100" cy="426" rx="86" ry="10" fill="#000" opacity=".15"/>
+    <g clip-path="url(#bc${i})"><rect x="0" y="150" width="200" height="300" fill="${color}"/><rect x="0" y="150" width="60" height="300" fill="#fff" opacity=".18"/><rect x="0" y="144" width="200" height="22" fill="#fbf7e6"/></g>
+    <path d="${body}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".9" stroke-width="5"/>
+    <path d="M44 200v180" stroke="#fff" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/>
+    <rect x="40" y="222" width="120" height="150" rx="12" fill="#f6efd8"/>
+    <circle cx="100" cy="284" r="42" fill="#1f3b2d"/><ellipse cx="100" cy="292" rx="22" ry="18" fill="#ece35a"/>
+    <path d="M86 276q-5-12 2-18q0 9 6 14zM114 276q5-12-2-18q0 9-6 14z" fill="#d8342c"/>
+    <path d="M91 293q9 6 18-3" stroke="#1f3b2d" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="62" y="340" width="76" height="8" rx="4" fill="#1f3b2d" opacity=".75"/>
+    <rect x="64" y="12" width="72" height="50" rx="8" fill="#15171a"/><rect x="62" y="56" width="76" height="9" rx="3" fill="#0c0d0f"/>
+    <rect x="70" y="16" width="7" height="42" rx="3" fill="#fff" opacity=".18"/></g>`;
+}
+function bottleImg(color, n=1){
+  const gap = n>2 ? 6 : 14, sc = Math.min(.48, (270-(n-1)*gap)/n/200), w = 200*sc, total = n*w + (n-1)*gap, x0 = (300-total)/2, y = 222-446*sc;
+  return `<svg viewBox="0 0 300 225" width="100%" height="100%" aria-hidden="true">
+    <rect width="300" height="225" fill="${color}" opacity=".28"/><circle cx="250" cy="30" r="60" fill="${color}" opacity=".35"/>
+    ${[...Array(n)].map((_,k)=>bottleShape(x0 + k*(w+gap), y, sc, color)).join('')}</svg>`;
 }
 
 function renderHeader(){
   document.title = CONFIG.negocio;
   $('#hName').textContent = CONFIG.negocio;
   $('#hTag').textContent = CONFIG.eslogan;
-  const pills = [`🛵 ${CONFIG.zonas}`, `💳 ${CONFIG.pagos.join(' · ')}`];
+  const pills = [`🍾 ${CONFIG.envase}`, `🛵 ${CONFIG.zonas}`, `💳 ${CONFIG.pagos.join(' · ')}`];
   if (CONFIG.pedidoMinimo) pills.push(`Pedido mínimo ${money(CONFIG.pedidoMinimo)}`);
   $('#hPills').innerHTML = pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('');
   $('#foot').innerHTML = `Venta solo a mayores de 18 años · Disfruta con moderación<br>
@@ -226,9 +243,9 @@ function renderGrid(){
   $('#grid').innerHTML = list.map(p => {
     const f = pick[p.id] ?? 0, [, precio] = p.formatos[f];
     return `<article class="prod ${p.agotado?'soldout':''}">
-      <div class="img">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`:glass(p.color||'#f1edc4')}
+      <div class="img">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`:bottleImg(p.color||'#efe7b0', p.botellas||1)}
         ${p.agotado?'<span class="tag">Agotado</span>':p.etiqueta?`<span class="tag">${esc(p.etiqueta)}</span>`:''}</div>
-      <div class="bd"><h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p>
+      <div class="bd"><h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p>${p.ref?`<p class="ref">${esc(p.ref)} · ${money(p.formatos[0][1]/(p.botellas||1)/6)} por copa</p>`:''}
         ${p.formatos.length>1?`<div class="sizes">${p.formatos.map(([n],i)=>`<button class="${i===f?'on':''}" data-size="${p.id}|${i}">${esc(n)}</button>`).join('')}</div>`:
           `<div class="desc">${esc(p.formatos[0][0])}</div>`}
         <div class="buy"><span class="price">${money(precio)}</span>
