@@ -113,7 +113,7 @@ const CONFIG = {
   zonas: 'Despacho a domicilio y retiro',         // texto que aparece arriba
   costoDespacho: 'A coordinar',                    // número (ej: 3000) o texto (ej: 'A coordinar')
   pedidoMinimo: 0,                                 // 0 = sin mínimo
-  pagos: ['Transferencia', 'Efectivo'],
+  pagos: ['Efectivo', 'Transferencia', 'Link de pago'],
   instagram: '',                                   // ej: 'pisco.artesanal' (opcional)
 };
 
@@ -282,7 +282,8 @@ function drawCart(ov){
     cart[i].q += d; if (cart[i].q <= 0) cart.splice(i,1); renderBar(); renderGrid(); drawCart(ov);
   });
   sh.querySelector('.send').onclick = () => {
-    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(total))}`;
+    // api.whatsapp.com (en vez de wa.me) evita que los emojis se rompan en WhatsApp Web
+    const url = `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(mensaje(total))}`;
     const w = window.open(url, '_blank', 'noopener');
     if (!w) location.href = url;
   };
