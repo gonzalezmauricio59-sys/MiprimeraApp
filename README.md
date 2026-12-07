@@ -13,3 +13,8 @@ App instalable (PWA) para el cuidado de mascotas. Funciona sin conexión y guard
 - Exportar a calendario (`.ics`), compartir la ficha de la mascota, y respaldo/restauración en JSON.
 
 Para usarla, abre `mascotas/index.html` desde un servidor web (por ejemplo GitHub Pages) y agrégala a la pantalla de inicio.
+
+## 🍸 Catálogo Pisco Sour (`pisco/`)
+
+Catálogo con carrito que envía el pedido armado por WhatsApp (nombre, despacho o retiro, fecha, horario, forma de pago y total).
+Para personalizarlo, edita el bloque **CONFIGURACIÓN** al inicio de `pisco/index.html`: número de WhatsApp, nombre, productos, formatos y precios.
