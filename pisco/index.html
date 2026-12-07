@@ -52,7 +52,10 @@
   .buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
   .price{font-size:20px;font-weight:800}
   .add{border:none;background:var(--brand);color:var(--brand-ink);border-radius:12px;padding:10px 16px;font-weight:700}
-  .add.ok{background:var(--lime);color:#1d2a22}
+  .buy .qty{border-color:var(--brand)}
+  .buy .qty button{width:42px;height:42px;font-size:20px;background:var(--brand);color:var(--brand-ink)}
+  .buy .qty span{min-width:38px;font-size:17px}
+  .note{color:var(--dim);font-size:13px;line-height:1.5;text-align:center;margin:12px 0 0}
   .soldout{opacity:.55}
 
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
@@ -110,8 +113,6 @@ const CONFIG = {
   zonas: 'Despacho a domicilio y retiro',         // texto que aparece arriba
   costoDespacho: 'A coordinar',                    // número (ej: 3000) o texto (ej: 'A coordinar')
   pedidoMinimo: 0,                                 // 0 = sin mínimo
-  diasAnticipacion: 0,                             // días mínimos antes de la entrega (0 = mismo día)
-  horarios: ['12:00 - 15:00', '15:00 - 18:00', '18:00 - 21:00'],
   pagos: ['Transferencia', 'Efectivo'],
   instagram: '',                                   // ej: 'pisco.artesanal' (opcional)
 };
@@ -222,7 +223,7 @@ function renderGrid(){
         ${p.formatos.length>1?`<div class="sizes">${p.formatos.map(([n],i)=>`<button class="${i===f?'on':''}" data-size="${p.id}|${i}">${esc(n)}</button>`).join('')}</div>`:
           `<div class="desc">${esc(p.formatos[0][0])}</div>`}
         <div class="buy"><span class="price">${money(precio)}</span>
-          ${p.agotado?'':`<button class="add" data-add="${p.id}">Agregar</button>`}</div></div></article>`;
+          ${p.agotado?'':addOrQty(p.id, f)}</div></div></article>`;
   }).join('');
 }
 
@@ -240,17 +241,19 @@ function renderBar(){
 }
 function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
 
-function addToCart(id){
-  const f = pick[id] ?? 0, l = cart.find(x=>x.id===id && x.f===f);
-  if (l) l.q++; else cart.push({id, f, q:1});
-  renderBar();
-  const b = document.querySelector(`[data-add="${id}"]`);
-  if (b){ b.textContent='✓ Agregado'; b.classList.add('ok'); setTimeout(()=>{ b.textContent='Agregar'; b.classList.remove('ok'); }, 1100); }
+function addOrQty(id, f){
+  const l = cart.find(x=>x.id===id && x.f===f);
+  return l ? `<div class="qty"><button data-dec="${id}" aria-label="Quitar uno">−</button><span>${l.q}</span><button data-add="${id}" aria-label="Agregar uno">+</button></div>`
+           : `<button class="add" data-add="${id}">Agregar</button>`;
+}
+function changeQty(id, d){
+  const f = pick[id] ?? 0, i = cart.findIndex(x=>x.id===id && x.f===f);
+  if (i<0){ if (d>0) cart.push({id, f, q:1}); }
+  else { cart[i].q += d; if (cart[i].q<=0) cart.splice(i,1); }
+  renderBar(); renderGrid();
 }
 
-/* ---------- Carrito y formulario ---------- */
-const cliente = store.get('pisco-cliente', {entrega:'Despacho', pago: CONFIG.pagos[0]});
-
+/* ---------- Pedido ---------- */
 function openCart(){
   const ov = document.createElement('div'); ov.className='ov';
   ov.innerHTML = `<div class="sheet"></div>`;
@@ -258,81 +261,44 @@ function openCart(){
   document.body.appendChild(ov);
   drawCart(ov);
 }
+function despachoTxt(){ return typeof CONFIG.costoDespacho==='number' ? money(CONFIG.costoDespacho) : CONFIG.costoDespacho; }
 function drawCart(ov){
   const sh = ov.querySelector('.sheet');
   if (!cart.length){ ov.remove(); renderBar(); return; }
   const {total} = totals();
-  const desp = cliente.entrega==='Despacho' ? CONFIG.costoDespacho : 0;
-  const totalFinal = total + (typeof desp==='number' ? desp : 0);
-  const min = new Date(); min.setDate(min.getDate() + CONFIG.diasAnticipacion);
+  const falta = CONFIG.pedidoMinimo && total < CONFIG.pedidoMinimo ? CONFIG.pedidoMinimo - total : 0;
   sh.innerHTML = `<div class="head"><h2>Tu pedido</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
     ${cart.map((l,i)=>{ const p = PRODUCTOS.find(x=>x.id===l.id), [fn, pr] = p.formatos[l.f];
-      return `<div class="line"><div class="n"><b>${esc(p.nombre)}</b><small>${esc(fn)} · ${money(pr)} c/u</small></div>
+      return `<div class="line"><div class="n"><b>${esc(p.nombre)}</b><small>${esc(fn)} · ${money(pr*l.q)}</small></div>
         <div class="qty"><button data-q="${i}|-1" aria-label="Quitar uno">−</button><span>${l.q}</span><button data-q="${i}|1" aria-label="Agregar uno">+</button></div></div>`; }).join('')}
-    <div class="sub"><span>Subtotal</span><span>${money(total)}</span></div>
-    ${cliente.entrega==='Despacho'?`<div class="sub"><span>Despacho</span><span>${typeof desp==='number'?money(desp):esc(desp)}</span></div>`:''}
-    <div class="tot"><span>Total</span><span>${money(totalFinal)}${typeof desp!=='number'&&cliente.entrega==='Despacho'?' + despacho':''}</span></div>
-
-    <form novalidate>
-      <h4>¿Cómo lo recibes?</h4>
-      <div class="opts">${['Despacho','Retiro'].map(o=>`<button type="button" data-ent="${o}" class="${cliente.entrega===o?'on':''}">${o==='Despacho'?'🛵 Despacho':'🏠 Retiro'}</button>`).join('')}</div>
-      <label class="f">Nombre *<input name="nombre" autocomplete="name" value="${esc(cliente.nombre)}"></label>
-      ${cliente.entrega==='Despacho'?`
-        <label class="f">Dirección *<input name="direccion" autocomplete="street-address" placeholder="Calle, número, depto" value="${esc(cliente.direccion)}"></label>
-        <label class="f">Comuna *<input name="comuna" value="${esc(cliente.comuna)}"></label>`:''}
-      <div class="row2">
-        <label class="f">Fecha *<input type="date" name="fecha" min="${ymd(min)}" value="${esc(cliente.fecha && cliente.fecha>=ymd(min) ? cliente.fecha : '')}"></label>
-        <label class="f">Horario<select name="horario">${CONFIG.horarios.map(h=>`<option ${h===cliente.horario?'selected':''}>${esc(h)}</option>`).join('')}</select></label>
-      </div>
-      <h4>Forma de pago</h4>
-      <div class="opts">${CONFIG.pagos.map(o=>`<button type="button" data-pago="${esc(o)}" class="${cliente.pago===o?'on':''}">${esc(o)}</button>`).join('')}</div>
-      <label class="f">Comentarios<textarea name="nota" placeholder="Ej: sabor del pack, timbre malo, es para regalo…">${esc(cliente.nota)}</textarea></label>
-      <label class="chk"><input type="checkbox" name="edad" ${cliente.edad?'checked':''}> Confirmo que soy mayor de 18 años.</label>
-      <div class="err" id="err"></div>
-      <button class="send">${WA_SVG.replace('class="wa-ico"','class="wa-ico" style="vertical-align:-5px;margin-right:6px"')}Enviar pedido por WhatsApp</button>
-      <p class="desc" style="text-align:center;color:var(--dim);font-size:13px;margin:10px 0 0">Se abrirá WhatsApp con tu pedido listo. Solo debes tocar enviar.</p>
-    </form>`;
-
-  const form = sh.querySelector('form');
-  const keep = () => { const d = Object.fromEntries(new FormData(form)); Object.assign(cliente, d, {edad: form.edad.checked}); store.set('pisco-cliente', {...cliente, nota:''}); };
-  form.addEventListener('input', () => { keep(); sh.querySelector('#err').textContent=''; });
+    <div class="tot"><span>Total</span><span>${money(total)}</span></div>
+    <div class="sub"><span>Despacho</span><span>${esc(despachoTxt())}</span></div>
+    ${falta?`<p class="err" style="text-align:center;margin-top:12px">Te faltan ${money(falta)} para el pedido mínimo de ${money(CONFIG.pedidoMinimo)}.</p>`:''}
+    <button class="send" style="margin-top:18px" ${falta?'disabled':''}>${WA_SVG.replace('class="wa-ico"','class="wa-ico" style="vertical-align:-5px;margin-right:6px"')}Pedir por WhatsApp</button>
+    <p class="note">Nombre, entrega, día y forma de pago los coordinas directo por WhatsApp.<br>Venta solo a mayores de 18 años.</p>`;
   sh.querySelector('[data-close]').onclick = () => ov.remove();
   sh.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
-    keep(); const [i, d] = b.dataset.q.split('|').map(Number);
-    cart[i].q += d; if (cart[i].q <= 0) cart.splice(i,1); renderBar(); drawCart(ov);
+    const [i, d] = b.dataset.q.split('|').map(Number);
+    cart[i].q += d; if (cart[i].q <= 0) cart.splice(i,1); renderBar(); renderGrid(); drawCart(ov);
   });
-  sh.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => { keep(); cliente.entrega = b.dataset.ent; drawCart(ov); });
-  sh.querySelectorAll('[data-pago]').forEach(b => b.onclick = () => { keep(); cliente.pago = b.dataset.pago; drawCart(ov); });
-  form.onsubmit = e => {
-    e.preventDefault(); keep();
-    const err = m => { sh.querySelector('#err').textContent = m; };
-    if (!cliente.nombre?.trim()) return err('Escribe tu nombre.');
-    if (cliente.entrega==='Despacho' && (!cliente.direccion?.trim() || !cliente.comuna?.trim())) return err('Escribe la dirección y comuna de despacho.');
-    if (!cliente.fecha) return err('Elige la fecha de entrega.');
-    if (cliente.fecha < ymd(min)) return err('Esa fecha ya no está disponible.');
-    if (CONFIG.pedidoMinimo && total < CONFIG.pedidoMinimo) return err(`El pedido mínimo es ${money(CONFIG.pedidoMinimo)}.`);
-    if (!form.edad.checked) return err('Debes confirmar que eres mayor de 18 años.');
-    err('');
-    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(total, desp, totalFinal))}`;
+  sh.querySelector('.send').onclick = () => {
+    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(total))}`;
     const w = window.open(url, '_blank', 'noopener');
     if (!w) location.href = url;
   };
 }
 
-function mensaje(total, desp, totalFinal){
-  const [y,m,d] = cliente.fecha.split('-').map(Number);
-  const fecha = new Date(y,m-1,d).toLocaleDateString('es-CL',{weekday:'long', day:'numeric', month:'long'});
-  const L = [`¡Hola! 👋 Quiero hacer un pedido:`, ''];
+function mensaje(total){
+  const L = ['¡Hola! 👋 Quiero hacer este pedido:', ''];
   for (const l of cart){ const p = PRODUCTOS.find(x=>x.id===l.id), [fn, pr] = p.formatos[l.f];
     L.push(`• ${l.q} x ${p.nombre} (${fn}) — ${money(pr*l.q)}`); }
-  L.push('', `Subtotal: ${money(total)}`);
-  if (cliente.entrega==='Despacho') L.push(`Despacho: ${typeof desp==='number'?money(desp):desp}`);
-  L.push(`*Total: ${money(totalFinal)}${typeof desp!=='number'&&cliente.entrega==='Despacho'?' + despacho':''}*`, '');
-  L.push(`👤 ${cliente.nombre.trim()}`);
-  L.push(cliente.entrega==='Despacho' ? `🛵 Despacho a: ${cliente.direccion.trim()}, ${cliente.comuna.trim()}` : '🏠 Retiro');
-  L.push(`📅 ${fecha}, ${cliente.horario}`);
-  L.push(`💳 Pago: ${cliente.pago}`);
-  if (cliente.nota?.trim()) L.push(`📝 ${cliente.nota.trim()}`);
+  L.push('', `*Total: ${money(total)}*`, `Despacho: ${despachoTxt()}`, '',
+    'Para coordinar la entrega:',
+    '👤 Nombre: ',
+    '🛵 ¿Despacho o retiro?: ',
+    '📍 Dirección y comuna: ',
+    '📅 Día y hora: ',
+    `💳 Pago (${CONFIG.pagos.join(' / ')}): `);
   return L.join('\n');
 }
 
@@ -340,7 +306,8 @@ function mensaje(total, desp, totalFinal){
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-cat]'); if (c){ filtro = c.dataset.cat; renderFilters(); renderGrid(); return; }
   const s = e.target.closest('[data-size]'); if (s){ const [id,i] = s.dataset.size.split('|'); pick[id] = +i; renderGrid(); return; }
-  const a = e.target.closest('[data-add]'); if (a){ addToCart(a.dataset.add); return; }
+  const a = e.target.closest('[data-add]'); if (a){ changeQty(a.dataset.add, 1); return; }
+  const r = e.target.closest('[data-dec]'); if (r){ changeQty(r.dataset.dec, -1); return; }
 });
 $('#openCart').onclick = openCart;
 
