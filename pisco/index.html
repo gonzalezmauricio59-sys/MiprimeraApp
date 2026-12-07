@@ -13,8 +13,10 @@
     --bg:#f7f4ea; --card:#ffffff; --ink:#1d2a22; --dim:#66705f; --line:#e4dfcf;
     --brand:#1f3b2d; --brand-ink:#f7f4ea; --lime:#a6c24a; --wa:#1fa855; --wa-ink:#fff; --red:#c0392b;
   }
+  :root[data-theme="dark"]{ --bg:#121815; --card:#1b231e; --ink:#eef1e8; --dim:#9aa596; --line:#2c372f;
+      --brand:#2c5240; --brand-ink:#f2f5ec; --lime:#b9d65c; }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#121815; --card:#1b231e; --ink:#eef1e8; --dim:#9aa596; --line:#2c372f;
+    :root:not([data-theme="light"]){ --bg:#121815; --card:#1b231e; --ink:#eef1e8; --dim:#9aa596; --line:#2c372f;
       --brand:#2c5240; --brand-ink:#f2f5ec; --lime:#b9d65c; }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -311,7 +313,9 @@ function drawCart(ov){
     if (CONFIG.pedidoMinimo && total < CONFIG.pedidoMinimo) return err(`El pedido mínimo es ${money(CONFIG.pedidoMinimo)}.`);
     if (!form.edad.checked) return err('Debes confirmar que eres mayor de 18 años.');
     err('');
-    location.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(total, desp, totalFinal))}`;
+    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(total, desp, totalFinal))}`;
+    const w = window.open(url, '_blank', 'noopener');
+    if (!w) location.href = url;
   };
 }
 
