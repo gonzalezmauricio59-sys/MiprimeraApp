@@ -101,6 +101,50 @@
   footer a{color:inherit}
   .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px}
   .wa-ico{width:22px;height:22px;flex:none}
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:18px auto 0;max-width:520px}
+  .tabs button{flex:1;border:none;background:transparent;border-radius:10px;padding:11px 8px;font-weight:700;font-size:15px;color:var(--dim)}
+  .tabs button.on{background:var(--brand);color:var(--brand-ink)}
+  #eventos{padding:18px 16px 140px}
+  .ev-hero{background:var(--brand);color:var(--brand-ink);border-radius:20px;padding:22px 20px;margin-bottom:16px}
+  .ev-hero h2{font:400 clamp(26px,4vw,36px)/1.1 Shrikhand,Georgia,serif;margin:0 0 6px}
+  .ev-hero p{margin:0;opacity:.9;line-height:1.45;max-width:46em}
+  .ev{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+  .box h3{margin:0 0 12px;font-size:17px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;min-height:44px}
+  .chips button.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+  .guests{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .guests input[type=range]{flex:1;accent-color:var(--brand);height:28px}
+  .guests input[type=number]{width:92px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px;font-weight:700;text-align:center}
+  .pk{border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;position:relative}
+  .pk.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 45%,transparent)}
+  .pk .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .pk b{font-size:17px}
+  .pk .pp{font-weight:800;white-space:nowrap}
+  .pk .pp small{font-weight:600;color:var(--dim);font-size:12px}
+  .pk p{margin:4px 0 10px;color:var(--dim);font-size:14px}
+  .pk .tag{position:static;display:inline-block;margin-bottom:6px;background:var(--lime);color:#1d2a22;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px}
+  .drinks{display:flex;flex-wrap:wrap;gap:6px}
+  .drinks span{font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+  .quote{position:sticky;top:12px}
+  .quote .big{font-size:clamp(32px,6vw,42px);font-weight:800;letter-spacing:-.5px;line-height:1.1}
+  .quote .pp{color:var(--dim);margin-top:2px}
+  .rows{margin:14px 0;border-top:1px solid var(--line)}
+  .rows div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .rows div span:last-child{font-weight:700;text-align:right}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;margin:12px 0}
+  .stats div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+  .stats b{display:block;font-size:20px}
+  .stats small{color:var(--dim);font-size:12px}
+  .reft{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  .reft th,.reft td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  .reft th:first-child,.reft td:first-child{text-align:left}
+  .reft tr.on td{background:color-mix(in srgb,var(--lime) 25%,transparent);font-weight:800}
+  .inc{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
+  .fine{font-size:12.5px;color:var(--dim);line-height:1.5;margin:10px 0 0}
+  @media (max-width:820px){.ev{grid-template-columns:minmax(0,1fr)}.quote{position:static}}
+  @media (min-width:821px){#evBar{display:none}}
 </style>
 </head>
 <body>
@@ -151,6 +195,28 @@ const PRODUCTOS = [
     desc:'Cuatro botellas de 1 litro para cumpleaños y asados. Combina los sabores que quieras.',
     ref:'Rinde unas 24 copas', formatos:[['4 botellas de 1 litro',38000]] },
 ];
+
+// EVENTOS: precios por persona (servicio base de 4 horas). Edita valores a gusto.
+const EVENTOS = {
+  horasBase: 4,
+  recargoHoraExtra: 0.15,             // +15% por cada hora sobre la base
+  descuentos: [[150, 0.10], [100, 0.05]],   // [desde N invitados, % descuento]
+  invitadosPorBartender: 50,
+  minimoInvitados: 30,
+  paquetes: [
+    { id:'sour', nombre:'Barra Pisco Sour', precio:7000,
+      desc:'Nuestra especialidad: pisco sour preparado al momento, clásico y de sabores.',
+      tragos:['Pisco sour clásico','Pisco sour peruano','Maracuyá sour','Mango sour','Frambuesa sour'] },
+    { id:'clasico', nombre:'Bar Clásico', precio:11000,
+      desc:'Los infaltables de cualquier fiesta.',
+      tragos:['Pisco sour','Piscola','Ron cola','Mojito','Aperol Spritz'] },
+    { id:'premium', nombre:'Bar Abierto Premium', precio:16000, etiqueta:'Más completo',
+      desc:'Barra completa con coctelería y destilados.',
+      tragos:['Pisco sour','Mojito','Piña colada','Piscola','Ron cola','Whisky','Daiquiri','Ramazzotti Spritz','Aperol Spritz'] },
+  ],
+  tipos: ['Matrimonio','Cumpleaños','Empresa','Asado / fiesta','Otro'],
+  incluye: ['Barra móvil, montaje y desmontaje','Bartenders (1 cada 50 invitados)','Licores, bebidas y jugos naturales','Hielo, vasos y garnituras','Fruta, menta y jarabes caseros'],
+};
 /* ===================================================================== */
 </script>
 
@@ -171,12 +237,29 @@ const PRODUCTOS = [
   </div>
 </header>
 
-<main class="wrap">
+<nav class="wrap"><div class="tabs" id="tabs"><button data-tab="tienda">🍾 Botellas</button><button data-tab="eventos">🎉 Eventos y barra</button></div></nav>
+<main class="wrap" id="tienda">
   <div class="filters" id="filters"></div>
   <div class="grid" id="grid"></div>
 </main>
+<section id="eventos" class="wrap" hidden>
+  <div class="ev-hero"><h2>Barra para tu evento</h2>
+    <p>Llevamos la barra, los bartenders y todos los tragos. Elige cuántos invitados, cuántas horas y el tipo de barra: el valor se calcula al instante y nos lo envías por WhatsApp.</p></div>
+  <div class="ev">
+    <div>
+      <div class="box"><h3>¿Cuántos invitados?</h3>
+        <div class="chips" id="evPresets"></div>
+        <div class="guests"><input type="range" id="evRange" min="30" max="300" step="10" aria-label="Invitados"><input type="number" id="evNum" min="30" max="1000" step="1" inputmode="numeric" aria-label="Número de invitados"></div></div>
+      <div class="box"><h3>¿Cuántas horas de barra?</h3><div class="chips" id="evHours"></div></div>
+      <div class="box"><h3>Tipo de barra</h3><div id="evPacks"></div></div>
+      <div class="box"><h3>Tipo de evento</h3><div class="chips" id="evTypes"></div></div>
+    </div>
+    <div class="box quote" id="evQuote"></div>
+  </div>
+</section>
 <footer id="foot"></footer>
 
+<div class="bar" id="evBar" hidden><button id="evSend"><span>Cotizar por WhatsApp</span><span id="evBarTotal"></span></button></div>
 <div class="bar" id="bar" hidden><button id="openCart">
   <span style="display:flex;align-items:center;gap:10px"><span class="count" id="cCount">0</span> Ver pedido</span>
   <span id="cTotal"></span></button></div>
@@ -225,7 +308,7 @@ function renderHeader(){
   document.title = CONFIG.negocio;
   $('#hName').textContent = CONFIG.negocio;
   $('#hTag').textContent = CONFIG.eslogan;
-  const pills = [`🍾 ${CONFIG.envase}`, `🛵 ${CONFIG.zonas}`, `💳 ${CONFIG.pagos.join(' · ')}`];
+  const pills = [`🍾 ${CONFIG.envase}`, `🎉 Barra para eventos`, `🛵 ${CONFIG.zonas}`, `💳 ${CONFIG.pagos.join(' · ')}`];
   if (CONFIG.pedidoMinimo) pills.push(`Pedido mínimo ${money(CONFIG.pedidoMinimo)}`);
   $('#hPills').innerHTML = pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('');
   $('#foot').innerHTML = `Venta solo a mayores de 18 años · Disfruta con moderación<br>
@@ -260,7 +343,7 @@ function totals(){
 }
 function renderBar(){
   const {items, total} = totals();
-  $('#bar').hidden = !items;
+  $('#bar').hidden = !items || (typeof tab!=='undefined' && tab!=='tienda');
   $('#cCount').textContent = items;
   $('#cTotal').textContent = money(total);
   store.set('pisco-cart', cart);
@@ -338,7 +421,85 @@ document.addEventListener('click', e => {
 });
 $('#openCart').onclick = openCart;
 
-renderHeader(); renderFilters(); renderGrid(); renderBar();
+/* ---------- Eventos ---------- */
+const ev = Object.assign({inv:100, horas:5, paquete:'premium', tipo:''}, store.get('pisco-evento', {}));
+if (!EVENTOS.paquetes.find(p=>p.id===ev.paquete)) ev.paquete = EVENTOS.paquetes[0].id;
+function cotizar(inv, horas, pkId){
+  const pk = EVENTOS.paquetes.find(p=>p.id===pkId);
+  const extra = Math.max(0, horas - EVENTOS.horasBase) * EVENTOS.recargoHoraExtra;
+  const menos = Math.max(0, EVENTOS.horasBase - horas) * EVENTOS.recargoHoraExtra * 0.5;
+  const ppBase = pk.precio * (1 + extra - menos);
+  const d = (EVENTOS.descuentos.find(([n]) => inv >= n) || [0,0])[1];
+  const total = Math.round(ppBase * inv * (1 - d) / 1000) * 1000;
+  return {pk, total, pp: total / inv, desc: d, ahorro: Math.round(ppBase*inv*d/1000)*1000};
+}
+function consumo(inv, horas){
+  const tragos = inv * (2 + (horas - 1));             // ~2 la primera hora y 1 por hora después
+  return {tragos, porPersona: tragos/inv, bartenders: Math.ceil(inv / EVENTOS.invitadosPorBartender), hielo: Math.ceil(inv * 1)};
+}
+function renderEventos(){
+  ev.inv = Math.max(EVENTOS.minimoInvitados, Math.min(1000, Math.round(+ev.inv || 0)));
+  $('#evPresets').innerHTML = [50,100,150].map(n=>`<button data-inv="${n}" class="${ev.inv===n?'on':''}">${n} invitados</button>`).join('');
+  $('#evRange').value = Math.min(300, ev.inv); $('#evNum').value = ev.inv;
+  $('#evHours').innerHTML = [3,4,5,6].map(h=>`<button data-h="${h}" class="${ev.horas===h?'on':''}">${h} horas</button>`).join('');
+  $('#evPacks').innerHTML = EVENTOS.paquetes.map(p => { const q = cotizar(ev.inv, ev.horas, p.id);
+    return `<div class="pk ${p.id===ev.paquete?'on':''}" data-pk="${p.id}" role="button" tabindex="0">
+      ${p.etiqueta?`<span class="tag">${esc(p.etiqueta)}</span>`:''}
+      <div class="top"><b>${esc(p.nombre)}</b><span class="pp">${money(q.pp)} <small>por persona</small></span></div>
+      <p>${esc(p.desc)}</p><div class="drinks">${p.tragos.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`; }).join('');
+  $('#evTypes').innerHTML = EVENTOS.tipos.map(t=>`<button data-tipo="${esc(t)}" class="${ev.tipo===t?'on':''}">${esc(t)}</button>`).join('');
+  const q = cotizar(ev.inv, ev.horas, ev.paquete), c = consumo(ev.inv, ev.horas);
+  $('#evQuote').innerHTML = `<h3>Valor estimado</h3>
+    <div class="big">${money(q.total)}</div><div class="pp">${money(q.pp)} por persona · ${esc(q.pk.nombre)}</div>
+    <div class="rows"><div><span>Invitados</span><span>${ev.inv}</span></div><div><span>Duración</span><span>${ev.horas} horas</span></div>
+      ${q.desc?`<div><span>Descuento por volumen (${Math.round(q.desc*100)}%)</span><span>−${money(q.ahorro)}</span></div>`:''}</div>
+    <b style="font-size:14px">Consumo estimado</b>
+    <div class="stats"><div><b>${c.tragos.toLocaleString('es-CL')}</b><small>tragos en total</small></div><div><b>${c.porPersona}</b><small>tragos por persona</small></div>
+      <div><b>${c.bartenders}</b><small>bartender${c.bartenders>1?'s':''}</small></div><div><b>${c.hielo} kg</b><small>de hielo</small></div></div>
+    <b style="font-size:14px">Referencia rápida · ${esc(q.pk.nombre)}, ${ev.horas} h</b>
+    <div style="overflow-x:auto"><table class="reft"><thead><tr><th>Invitados</th><th>Por persona</th><th>Total</th></tr></thead><tbody>
+      ${[50,100,150].map(n=>{const r=cotizar(n,ev.horas,ev.paquete);return `<tr class="${n===ev.inv?'on':''}"><td>${n}</td><td>${money(r.pp)}</td><td>${money(r.total)}</td></tr>`}).join('')}</tbody></table></div>
+    <b style="display:block;font-size:14px;margin-top:14px">Incluye</b><ul class="inc">${EVENTOS.incluye.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+    <button class="send" style="margin-top:16px" data-evsend>${WA_SVG.replace('class="wa-ico"','class="wa-ico" style="vertical-align:-5px;margin-right:6px"')}Cotizar por WhatsApp</button>
+    <p class="fine">Valor referencial. Confirmamos disponibilidad, traslado según comuna y valor final por WhatsApp. Consumo calculado con unos 2 tragos la primera hora y 1 por hora después.</p>`;
+  $('#evBarTotal').textContent = money(q.total);
+  store.set('pisco-evento', ev);
+}
+function mensajeEvento(){
+  const q = cotizar(ev.inv, ev.horas, ev.paquete);
+  return ['¡Hola! 🎉 Quiero cotizar la barra para un evento:', '',
+    `🍸 Servicio: ${q.pk.nombre}`, `👥 Invitados: ${ev.inv}`, `⏰ Duración: ${ev.horas} horas`,
+    `🎈 Tipo de evento: ${ev.tipo || ''}`, `🥃 Tragos: ${q.pk.tragos.join(', ')}`, '',
+    `*Valor estimado: ${money(q.total)}* (${money(q.pp)} por persona)`, '',
+    'Para confirmar:', '📅 Fecha: ', '📍 Comuna / lugar: ', '🕒 Horario: '].join('\n');
+}
+function abrirWA(texto){
+  const url = `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
+  const w = window.open(url, '_blank', 'noopener'); if (!w) location.href = url;
+}
+var tab = location.hash==='#eventos' ? 'eventos' : 'tienda';
+function setTab(t, push){
+  tab = t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  $('#tienda').hidden = t!=='tienda'; $('#eventos').hidden = t!=='eventos';
+  $('#evBar').hidden = t!=='eventos'; renderBar();
+  if (push) history.replaceState(null, '', t==='eventos' ? '#eventos' : location.pathname + location.search);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t){ setTab(t.dataset.tab, true); return; }
+  const i = e.target.closest('[data-inv]'); if (i){ ev.inv = +i.dataset.inv; renderEventos(); return; }
+  const h = e.target.closest('[data-h]'); if (h){ ev.horas = +h.dataset.h; renderEventos(); return; }
+  const k = e.target.closest('[data-pk]'); if (k){ ev.paquete = k.dataset.pk; renderEventos(); return; }
+  const y = e.target.closest('[data-tipo]'); if (y){ ev.tipo = ev.tipo===y.dataset.tipo ? '' : y.dataset.tipo; renderEventos(); return; }
+  if (e.target.closest('[data-evsend]')) abrirWA(mensajeEvento());
+});
+document.addEventListener('keydown', e => { const k = e.target.closest?.('[data-pk]'); if (k && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); k.click(); } });
+$('#evRange').addEventListener('input', e => { ev.inv = +e.target.value; renderEventos(); });
+$('#evNum').addEventListener('change', e => { ev.inv = +e.target.value; renderEventos(); });
+$('#evSend').onclick = () => abrirWA(mensajeEvento());
+window.addEventListener('hashchange', () => setTab(location.hash==='#eventos' ? 'eventos' : 'tienda'));
+
+renderHeader(); renderFilters(); renderGrid(); renderBar(); renderEventos(); setTab(tab);
 </script>
 </body>
 </html>
