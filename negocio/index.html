@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Caja Fiel · Margen y clientes</title>
+<meta name="description" content="Control de margen, ventas y fidelización de clientes para almacenes, kioskos, bazares, panaderías y carnicerías.">
+<meta name="theme-color" content="#1f7a5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f5f2; --card:#fff; --ink:#1d2421; --dim:#6b746f; --line:#e3e6e1;
+  --pri:#1f7a5a; --pri2:#e6f3ed; --warn:#c98a00; --warn2:#fff5d9; --bad:#c8402f; --bad2:#fde9e6;
+  --ok:#1f7a5a; --ok2:#e6f3ed; --blue:#2e63b8; --blue2:#e7eefb; --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{opacity:.8;font-weight:400}
+header .btn{color:var(--pri);border:0}
+main{max-width:980px;margin:0 auto;padding:14px 14px 96px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:160px;border:0;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--dim);cursor:pointer}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--pri);font-weight:600}
+h2{font-size:16px;margin:18px 2px 8px}
+h2:first-child{margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--dim)}
+.small{font-size:13px}
+.right{text-align:right}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.bad{color:var(--bad)}
+.btn.big{width:100%;padding:13px;font-size:16px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{padding:6px 10px;font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
+.t-ok{background:var(--ok2);color:var(--ok)} .t-warn{background:var(--warn2);color:#8a5d00} .t-bad{background:var(--bad2);color:var(--bad)} .t-blue{background:var(--blue2);color:var(--blue)} .t-dim{background:#eef0ec;color:var(--dim)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)} .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.kpi b{display:block;font-size:21px;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--dim)}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.list .it:last-child{border-bottom:0}
+.num{font-variant-numeric:tabular-nums}
+.av{width:36px;height:36px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700;flex:none}
+.empty{text-align:center;color:var(--dim);padding:26px 10px}
+.bar{height:8px;background:#eef0ec;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:9px}
+/* Vender */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pbtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;cursor:pointer;min-height:74px;display:flex;flex-direction:column;justify-content:space-between}
+.pbtn:active{background:var(--pri2)}
+.pbtn b{font-size:14px;font-weight:600;line-height:1.2}
+.pbtn span{font-size:13px;color:var(--dim)}
+.pbtn.out{opacity:.5}
+.cartbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:4;display:flex;justify-content:center;padding:0 12px 8px;pointer-events:none}
+.cartbar>div{pointer-events:auto;max-width:956px;width:100%;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.cartbar .btn{background:#fff;color:var(--ink);border:0}
+.ci{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:80px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 6px;cursor:pointer;font-size:13.5px}
+.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(20,25,22,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px}
+.sheet h3 .x{margin-left:auto;border:0;background:#e6e8e4;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:40;font-size:14px;max-width:90vw}
+.hint{background:var(--blue2);color:#21477f;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+.big-num{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+svg.chart text{font-size:10px;fill:var(--dim)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--dim);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tipos button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 10px;cursor:pointer;font-size:14px}
+.tipos button.on{border-color:var(--pri);background:var(--pri2);font-weight:700}
+.tipos button span{display:block;font-size:26px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<header><h1 id="hTitle">Caja Fiel</h1><button class="btn sm" id="hNew" style="display:none"></button></header>
+<main id="view"></main>
+<div id="cartbar" class="cartbar"></div>
+<nav id="nav"></nav>
+
+<script>
+/* =========================================================
+   Caja Fiel — control de margen y fidelización
+   Todo se guarda en este dispositivo (localStorage).
+   ========================================================= */
+const KEY = 'cajafiel-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n || 0)).toLocaleString('es-CL');
+const pct = n => isFinite(n) ? (Math.round(n * 10) / 10).toLocaleString('es-CL') + '%' : '—';
+const qtyTxt = (q, u) => u === 'kg' ? (Math.round(q * 1000) / 1000).toLocaleString('es-CL') + ' kg' : q.toLocaleString('es-CL');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const DAY = 864e5;
+const startOfDay = t => { const d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
+const fmtDate = t => new Date(t).toLocaleDateString('es-CL', {day:'numeric', month:'short'});
+const fmtDateTime = t => new Date(t).toLocaleString('es-CL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const num = v => { const n = parseFloat(String(v).replace(/\./g,'').replace(',', '.')); return isFinite(n) ? n : 0; };
+const numDec = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+
+/* ---------- Plantillas por tipo de negocio ---------- */
+const TIPOS = {
+  almacen:   {n:'Almacén', e:'🛒', cats:[['Abarrotes',22],['Lácteos',18],['Bebidas',25],['Limpieza',28],['Fiambrería',30]],
+    prods:[['Arroz 1 kg','Abarrotes','un',1100,1490],['Aceite 1 L','Abarrotes','un',2300,2990],['Azúcar 1 kg','Abarrotes','un',1000,1350],['Fideos 400 g','Abarrotes','un',650,890],['Leche 1 L','Lácteos','un',900,1190],['Yogurt','Lácteos','un',330,450],['Bebida 1,5 L','Bebidas','un',1200,1690],['Agua mineral 1,6 L','Bebidas','un',600,890],['Detergente 1 L','Limpieza','un',2000,2790],['Cloro 1 L','Limpieza','un',650,990],['Jamón','Fiambrería','kg',7000,9990],['Queso laminado','Fiambrería','kg',8500,11990]]},
+  kiosko:    {n:'Kiosko', e:'🍬', cats:[['Golosinas',35],['Bebidas',30],['Snacks',35],['Cigarrillos',10],['Recargas',5]],
+    prods:[['Chocolate barra','Golosinas','un',450,700],['Chicle','Golosinas','un',150,250],['Caramelos (bolsa)','Golosinas','un',600,990],['Bebida lata','Bebidas','un',550,900],['Agua 500 ml','Bebidas','un',350,600],['Energética','Bebidas','un',900,1490],['Papas fritas','Snacks','un',700,1100],['Galletas','Snacks','un',500,800],['Cajetilla 20','Cigarrillos','un',4900,5400],['Recarga $2.000','Recargas','un',1900,2000]]},
+  panaderia: {n:'Panadería', e:'🥖', cats:[['Pan',45],['Pastelería',50],['Bebidas',25],['Lácteos',20]],
+    prods:[['Marraqueta','Pan','kg',1000,1990],['Hallulla','Pan','kg',1050,1990],['Pan amasado','Pan','kg',1300,2490],['Dobladita','Pan','kg',1200,2290],['Kuchen (trozo)','Pastelería','un',600,1300],['Torta (porción)','Pastelería','un',900,1990],['Empanada de pino','Pastelería','un',1100,2200],['Bebida 1,5 L','Bebidas','un',1200,1690],['Leche 1 L','Lácteos','un',900,1190],['Mantequilla 250 g','Lácteos','un',1800,2390]]},
+  carniceria:{n:'Carnicería', e:'🥩', cats:[['Vacuno',25],['Cerdo',25],['Pollo',20],['Embutidos',30],['Abarrotes',20]],
+    prods:[['Carne molida','Vacuno','kg',6500,8990],['Posta negra','Vacuno','kg',8200,10990],['Lomo vetado','Vacuno','kg',11500,15990],['Asiento','Vacuno','kg',7800,10490],['Chuleta de cerdo','Cerdo','kg',4300,5990],['Costillar de cerdo','Cerdo','kg',4800,6790],['Pollo entero','Pollo','kg',2300,2990],['Pechuga de pollo','Pollo','kg',3800,4990],['Longaniza','Embutidos','kg',5200,7490],['Vienesas (paquete)','Embutidos','un',1400,1990],['Carbón 2,5 kg','Abarrotes','un',2600,3490]]},
+  bazar:     {n:'Bazar / Librería', e:'🎁', cats:[['Librería',40],['Regalos',50],['Hogar',45],['Paquetería',50],['Juguetes',45]],
+    prods:[['Cuaderno universitario','Librería','un',1100,1990],['Lápiz pasta','Librería','un',150,350],['Pegamento en barra','Librería','un',450,890],['Taza decorada','Regalos','un',1800,3990],['Papel de regalo','Paquetería','un',250,600],['Bolsa de regalo','Paquetería','un',400,990],['Pilas AA (2)','Hogar','un',900,1690],['Ampolleta LED','Hogar','un',1100,2190],['Auto de juguete','Juguetes','un',1500,2990]]},
+  otro:      {n:'Otro', e:'🏪', cats:[['General',30]], prods:[]}
+};
+const PAGOS = [['efectivo','Efectivo'],['debito','Débito'],['credito','Crédito'],['transfer','Transferencia'],['fiado','Fiado']];
+
+/* ---------- Estado ---------- */
+let S = load();
+function blank() {
+  return { config:{ nombre:'', tipo:'almacen', whatsapp:'', puntosCada:1000, valorPunto:10, minCanje:100, gastosFijos:0, margenObjetivo:30, redondeo:10, diasRiesgo:30, setup:false },
+           categorias:[], productos:[], clientes:[], ventas:[], movimientos:[] };
+}
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.config) return Object.assign(blank(), d); } catch(e) {}
+  return blank();
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+const cat = id => S.categorias.find(c => c.id === id);
+const prod = id => S.productos.find(p => p.id === id);
+const cli = id => S.clientes.find(c => c.id === id);
+const margen = (precio, costo) => precio > 0 ? (precio - costo) / precio * 100 : 0;
+const markup = (precio, costo) => costo > 0 ? (precio - costo) / costo * 100 : 0;
+const objetivo = p => (cat(p.catId)?.margenObjetivo ?? S.config.margenObjetivo);
+const redondear = v => { const r = S.config.redondeo || 1; return Math.ceil(v / r) * r; };
+const sugerido = (costo, m) => m >= 100 ? 0 : redondear(costo / (1 - m / 100));
+function estadoMargen(p) {
+  const m = margen(p.precio, p.costo), o = objetivo(p);
+  if (m < o - 5) return ['t-bad', m]; if (m < o) return ['t-warn', m]; return ['t-ok', m];
+}
+
+/* ---------- Clientes: estadísticas y segmento ---------- */
+function statsCliente(c) {
+  const vs = S.ventas.filter(v => v.clienteId === c.id);
+  const total = vs.reduce((a, v) => a + v.total, 0);
+  const last = vs.length ? Math.max(...vs.map(v => v.fecha)) : 0;
+  const recientes = vs.filter(v => v.fecha > Date.now() - 30 * DAY).length;
+  let seg;
+  if (!vs.length) seg = ['Sin compras', 't-dim'];
+  else if (Date.now() - last > S.config.diasRiesgo * DAY) seg = ['En riesgo', 't-bad'];
+  else if (recientes >= 8) seg = ['VIP', 't-blue'];
+  else if (recientes >= 3) seg = ['Frecuente', 't-ok'];
+  else seg = ['Nuevo', 't-warn'];
+  return { vs, total, last, n: vs.length, ticket: vs.length ? total / vs.length : 0, seg };
+}
+
+/* ---------- Navegación ---------- */
+const ICON = {
+  resumen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  vender:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/></svg>',
+  productos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+  clientes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/></svg>',
+  mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
+};
+const TABS = [['resumen','Resumen'],['vender','Vender'],['productos','Productos'],['clientes','Clientes'],['mas','Ajustes']];
+let tab = 'vender';
+function go(t) { tab = t; render(); window.scrollTo(0, 0); }
+function render() {
+  if (!S.config.setup) { $('#nav').innerHTML = ''; $('#cartbar').innerHTML = ''; $('#hNew').style.display = 'none'; return viewSetup(); }
+  $('#hTitle').innerHTML = esc(S.config.nombre || 'Mi negocio') + ' <small>· Caja Fiel</small>';
+  $('#nav').innerHTML = TABS.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="go('${k}')">${ICON[k]}${n}</button>`).join('');
+  $('#hNew').style.display = 'none';
+  $('#cartbar').innerHTML = '';
+  ({resumen:viewResumen, vender:viewVender, productos:viewProductos, clientes:viewClientes, mas:viewMas})[tab]();
+}
+function headerBtn(txt, fn) { const b = $('#hNew'); b.textContent = txt; b.onclick = fn; b.style.display = ''; }
+
+/* ---------- Modal y avisos ---------- */
+function modal(title, html, onMount) {
+  closeModal();
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov';
+  ov.innerHTML = `<div class="sheet"><h3>${title}<button class="x" onclick="closeModal()">×</button></h3>${html}</div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  onMount && onMount(ov);
+}
+function closeModal() { const o = $('#ov'); if (o) o.remove(); document.body.style.overflow = ''; }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+function wa(tel, txt) {
+  const t = String(tel || '').replace(/\D/g, '');
+  const url = 'https://api.whatsapp.com/send?' + (t ? 'phone=' + (t.length === 9 ? '56' + t : t) + '&' : '') + 'text=' + encodeURIComponent(txt);
+  window.open(url, '_blank');
+}
+
+/* =========================================================
+   CONFIGURACIÓN INICIAL
+   ========================================================= */
+let setupTipo = 'almacen';
+function viewSetup() {
+  $('#hTitle').textContent = 'Caja Fiel';
+  $('#view').innerHTML = `
+  <div class="card">
+    <h2 style="margin-top:0">Bienvenido 👋</h2>
+    <p class="muted" style="margin-top:0">Controla cuánto ganas en cada venta y premia a tus clientes frecuentes. Todo queda guardado en este dispositivo, sin internet.</p>
+    <label>Nombre del negocio</label><input id="sNombre" placeholder="Ej: Almacén Don Pepe">
+    <label>¿Qué tipo de negocio es?</label>
+    <div class="tipos">${Object.entries(TIPOS).map(([k, t]) => `<button data-t="${k}" class="${k === setupTipo ? 'on' : ''}"><span>${t.e}</span>${t.n}</button>`).join('')}</div>
+    <p class="small muted">Cargaremos categorías y productos de ejemplo con márgenes típicos del rubro. Los puedes cambiar después.</p>
+    <label>WhatsApp del negocio (opcional)</label><input id="sWa" inputmode="tel" placeholder="9 1234 5678">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="sDemo" style="width:auto"> Agregar ventas y clientes de prueba (para conocer la app)</label>
+    <button class="btn pri big" style="margin-top:14px" id="sGo">Comenzar</button>
+  </div>`;
+  document.querySelectorAll('.tipos button').forEach(b => b.onclick = () => { setupTipo = b.dataset.t; document.querySelectorAll('.tipos button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#sGo').onclick = () => {
+    const nombre = $('#sNombre').value.trim();
+    if (!nombre) { toast('Escribe el nombre del negocio'); $('#sNombre').focus(); return; }
+    S = blank();
+    Object.assign(S.config, { nombre, tipo: setupTipo, whatsapp: $('#sWa').value.trim(), setup: true });
+    cargarPlantilla(setupTipo);
+    if ($('#sDemo').checked) cargarDemo();
+    save(); tab = 'vender'; render();
+  };
+}
+function cargarPlantilla(tipo) {
+  const t = TIPOS[tipo];
+  t.cats.forEach(([n, m]) => S.categorias.push({ id: uid(), nombre: n, margenObjetivo: m }));
+  S.config.margenObjetivo = Math.round(t.cats.reduce((a, c) => a + c[1], 0) / t.cats.length);
+  t.prods.forEach(([n, c, u, costo, precio]) => S.productos.push({
+    id: uid(), nombre: n, catId: S.categorias.find(x => x.nombre === c).id, unidad: u, costo, precio,
+    stock: u === 'kg' ? 20 : 24, stockMin: u === 'kg' ? 5 : 6, fav: false
+  }));
+  S.productos.slice(0, 6).forEach(p => p.fav = true);
+}
+function cargarDemo() {
+  const nombres = ['María González','Juan Pérez','Carmen Soto','Luis Muñoz','Rosa Díaz','Pedro Rojas','Ana Silva','Jorge Contreras','Elena Morales','Carlos Fuentes'];
+  nombres.forEach((n, i) => S.clientes.push({ id: uid(), nombre: n, telefono: '9' + String(10000000 + i * 1234567).slice(0, 8), nota: '', puntos: 0, fiado: 0, creado: Date.now() - 60 * DAY }));
+  if (!S.productos.length) return;
+  const now = Date.now();
+  for (let d = 34; d >= 0; d--) {
+    const n = 8 + Math.floor(Math.random() * 10);
+    for (let k = 0; k < n; k++) {
+      const items = [];
+      const m = 1 + Math.floor(Math.random() * 4);
+      for (let j = 0; j < m; j++) {
+        const p = S.productos[Math.floor(Math.random() * S.productos.length)];
+        const cant = p.unidad === 'kg' ? Math.round((0.25 + Math.random() * 1.5) * 4) / 4 : 1 + Math.floor(Math.random() * 3);
+        items.push({ pid: p.id, nombre: p.nombre, unidad: p.unidad, cant, precio: p.precio, costo: p.costo });
+      }
+      // los primeros clientes compran seguido; los últimos dejaron de venir
+      let c = null; const r = Math.random();
+      if (r < .55) { const idx = Math.floor(Math.pow(Math.random(), 1.6) * S.clientes.length); c = S.clientes[idx]; if (idx >= 8 && d < 31) c = null; }
+      const fecha = startOfDay(now - d * DAY) + (9 + Math.random() * 11) * 36e5;
+      if (fecha > now) continue;
+      registrarVenta({ items, clienteId: c?.id || null, pago: PAGOS[Math.floor(Math.random() * 4)][0], puntosUsados: 0, fecha, demo: true });
+    }
+  }
+  S.clientes[1].fiado = 8500; S.movimientos.push({ id: uid(), fecha: now - 3 * DAY, clienteId: S.clientes[1].id, tipo: 'fiado', monto: 8500 });
+}
+
+/* =========================================================
+   VENTAS (lógica)
+   ========================================================= */
+function registrarVenta({ items, clienteId, pago, puntosUsados = 0, fecha = Date.now(), demo = false }) {
+  const bruto = items.reduce((a, i) => a + i.precio * i.cant, 0);
+  const costoTotal = items.reduce((a, i) => a + i.costo * i.cant, 0);
+  const descuento = Math.min(bruto, puntosUsados * S.config.valorPunto);
+  const total = Math.round(bruto - descuento);
+  const c = clienteId ? cli(clienteId) : null;
+  const puntosGanados = c ? Math.floor(total / S.config.puntosCada) : 0;
+  const v = { id: uid(), fecha, items, bruto: Math.round(bruto), descuento, total, costoTotal: Math.round(costoTotal), clienteId: c?.id || null, pago, puntosGanados, puntosUsados };
+  S.ventas.push(v);
+  items.forEach(i => { const p = prod(i.pid); if (p && !demo) p.stock = Math.round((p.stock - i.cant) * 1000) / 1000; });
+  if (c) {
+    c.puntos = c.puntos - puntosUsados + puntosGanados;
+    if (pago === 'fiado') { c.fiado += total; S.movimientos.push({ id: uid(), fecha, clienteId: c.id, tipo: 'fiado', monto: total, ventaId: v.id }); }
+  }
+  return v;
+}
+function anularVenta(id) {
+  const v = S.ventas.find(x => x.id === id); if (!v) return;
+  if (!confirm('¿Anular esta venta? Se devolverá el stock y se ajustarán los puntos del cliente.')) return;
+  v.items.forEach(i => { const p = prod(i.pid); if (p) p.stock = Math.round((p.stock + i.cant) * 1000) / 1000; });
+  const c = v.clienteId && cli(v.clienteId);
+  if (c) {
+    c.puntos = c.puntos + v.puntosUsados - v.puntosGanados;
+    if (v.pago === 'fiado') { c.fiado -= v.total; S.movimientos = S.movimientos.filter(m => m.ventaId !== v.id); }
+  }
+  S.ventas = S.ventas.filter(x => x.id !== id);
+  save(); closeModal(); render(); toast('Venta anulada');
+}
+function verVenta(id) {
+  const v = S.ventas.find(x => x.id === id); if (!v) return;
+  const c = v.clienteId && cli(v.clienteId);
+  const g = v.total - v.costoTotal;
+  modal('Venta · ' + fmtDateTime(v.fecha), `
+    <div class="card">
+      ${v.items.map(i => `<div class="row small" style="padding:4px 0"><span class="grow">${esc(i.nombre)} <span class="muted">× ${qtyTxt(i.cant, i.unidad)}</span>${i.estimado ? ' <span class="tag t-dim">costo estimado</span>' : ''}</span><span class="num">${money(i.precio * i.cant)}</span></div>`).join('')}
+      ${v.descuento ? `<div class="row small" style="padding:4px 0"><span class="grow">Canje ${v.puntosUsados} puntos</span><span class="num">-${money(v.descuento)}</span></div>` : ''}
+      <div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b class="grow">Total</b><b class="num">${money(v.total)}</b></div>
+      <div class="row small muted"><span class="grow">Ganancia</span><span class="num">${money(g)} (${pct(margen(v.total, v.costoTotal))})</span></div>
+      <div class="row small muted"><span class="grow">Pago</span><span>${(PAGOS.find(p => p[0] === v.pago) || [, v.pago])[1]}</span></div>
+      ${c ? `<div class="row small muted"><span class="grow">Cliente</span><span>${esc(c.nombre)} · +${v.puntosGanados} pts</span></div>` : ''}
+    </div>
+    <div class="row"><button class="btn bad" onclick="anularVenta('${v.id}')">Anular venta</button>${c ? `<span class="grow"></span><button class="btn" onclick="enviarComprobante('${v.id}')">Enviar por WhatsApp</button>` : ''}</div>`);
+}
+function enviarComprobante(id) {
+  const v = S.ventas.find(x => x.id === id), c = cli(v.clienteId);
+  let t = `*${S.config.nombre}*\nGracias por tu compra, ${c.nombre.split(' ')[0]} 🙌\n\n`;
+  t += v.items.map(i => `• ${i.nombre} × ${qtyTxt(i.cant, i.unidad)}: ${money(i.precio * i.cant)}`).join('\n');
+  if (v.descuento) t += `\n• Canje de ${v.puntosUsados} puntos: -${money(v.descuento)}`;
+  t += `\n\n*Total: ${money(v.total)}*`;
+  if (v.puntosGanados) t += `\nGanaste ${v.puntosGanados} puntos.`;
+  t += `\nTu saldo: *${c.puntos} puntos* (equivalen a ${money(c.puntos * S.config.valorPunto)}).`;
+  if (c.fiado > 0) t += `\nCuenta por pagar: ${money(c.fiado)}.`;
+  wa(c.telefono, t);
+}
+
+/* =========================================================
+   VISTA: VENDER
+   ========================================================= */
+let cart = [], venderCat = 'fav', venderQ = '';
+function viewVender() {
+  headerBtn('+ Monto libre', ventaLibre);
+  const q = venderQ.toLowerCase();
+  let ps = S.productos.filter(p => !p.inactivo);
+  if (q) ps = ps.filter(p => p.nombre.toLowerCase().includes(q));
+  else if (venderCat === 'fav') ps = ps.filter(p => p.fav);
+  else if (venderCat !== 'all') ps = ps.filter(p => p.catId === venderCat);
+  ps.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  $('#view').innerHTML = `
+    <input id="vq" placeholder="🔎 Buscar producto…" value="${esc(venderQ)}" style="margin-bottom:8px">
+    <div class="chips">
+      <button class="chip ${venderCat === 'fav' ? 'on' : ''}" data-c="fav">★ Favoritos</button>
+      <button class="chip ${venderCat === 'all' ? 'on' : ''}" data-c="all">Todos</button>
+      ${S.categorias.map(c => `<button class="chip ${venderCat === c.id ? 'on' : ''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join('')}
+    </div>
+    <div class="pgrid">${ps.map(p => `<button class="pbtn ${p.stock <= 0 ? 'out' : ''}" data-p="${p.id}"><b>${esc(p.nombre)}</b><span>${money(p.precio)}${p.unidad === 'kg' ? ' /kg' : ''}${p.stock <= 0 ? ' · sin stock' : ''}</span></button>`).join('')}</div>
+    ${ps.length ? '' : `<div class="empty">${venderCat === 'fav' && !q ? 'Aún no tienes favoritos. Márcalos con ★ en Productos, o elige “Todos”.' : 'No hay productos aquí.'}</div>`}
+    <div style="height:70px"></div>`;
+  const vq = $('#vq');
+  vq.oninput = () => { venderQ = vq.value; const pos = vq.selectionStart; viewVender(); const n = $('#vq'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => { venderCat = b.dataset.c; venderQ = ''; viewVender(); });
+  document.querySelectorAll('.pbtn').forEach(b => b.onclick = () => agregar(prod(b.dataset.p)));
+  renderCartbar();
+}
+function renderCartbar() {
+  if (tab !== 'vender' || !cart.length) { $('#cartbar').innerHTML = ''; return; }
+  const total = cart.reduce((a, i) => a + i.precio * i.cant, 0);
+  const n = cart.reduce((a, i) => a + (i.unidad === 'kg' ? 1 : i.cant), 0);
+  $('#cartbar').innerHTML = `<div><span class="grow" onclick="verCarrito()" style="cursor:pointer">🧺 ${n} ${n === 1 ? 'producto' : 'productos'} · <b class="num">${money(total)}</b> <span style="opacity:.7;font-size:13px">ver</span></span><button class="btn" onclick="cobrar()">Cobrar</button></div>`;
+}
+function agregar(p) {
+  if (p.unidad === 'kg') return pedirPeso(p);
+  const it = cart.find(i => i.pid === p.id);
+  if (it) it.cant++; else cart.push({ pid: p.id, nombre: p.nombre, unidad: 'un', cant: 1, precio: p.precio, costo: p.costo });
+  renderCartbar(); toast(`+1 ${p.nombre}`);
+}
+function pedirPeso(p) {
+  modal(esc(p.nombre), `
+    <p class="muted" style="margin-top:0">${money(p.precio)} por kg</p>
+    <div class="seg" id="pModo"><button class="on" data-m="kg">Por peso</button><button data-m="monto">Por monto ($)</button></div>
+    <label id="pLbl">Kilos (ej: 0,5 o 1,25)</label><input id="pVal" inputmode="decimal" autofocus>
+    <div class="chips" id="pRap" style="margin-top:8px"></div>
+    <div class="card row" style="margin-top:8px"><span class="grow muted" id="pInfo">—</span><b class="num" id="pTot">$0</b></div>
+    <button class="btn pri big" id="pOk">Agregar</button>`, () => {
+    let modo = 'kg';
+    const rap = () => $('#pRap').innerHTML = (modo === 'kg' ? ['0,25','0,5','0,75','1','1,5','2'] : ['1000','2000','3000','5000','10000']).map(v => `<button class="chip" data-v="${v}">${modo === 'kg' ? v + ' kg' : money(+v)}</button>`).join('');
+    const calc = () => {
+      const v = numDec($('#pVal').value);
+      const kg = modo === 'kg' ? v : v / p.precio;
+      const tot = modo === 'kg' ? v * p.precio : v;
+      $('#pInfo').textContent = kg > 0 ? qtyTxt(Math.round(kg * 1000) / 1000, 'kg') : '—';
+      $('#pTot').textContent = money(tot); return kg;
+    };
+    rap();
+    $('#pModo').onclick = e => { const b = e.target.closest('button'); if (!b) return; modo = b.dataset.m; document.querySelectorAll('#pModo button').forEach(x => x.classList.toggle('on', x === b)); $('#pLbl').textContent = modo === 'kg' ? 'Kilos (ej: 0,5 o 1,25)' : 'Monto en pesos'; $('#pVal').value = ''; rap(); calc(); $('#pVal').focus(); };
+    $('#pRap').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#pVal').value = b.dataset.v; calc(); };
+    $('#pVal').oninput = calc;
+    setTimeout(() => $('#pVal')?.focus(), 50);
+    $('#pOk').onclick = () => {
+      const kg = Math.round(calc() * 1000) / 1000;
+      if (kg <= 0) return toast('Ingresa una cantidad');
+      cart.push({ pid: p.id, nombre: p.nombre, unidad: 'kg', cant: kg, precio: p.precio, costo: p.costo });
+      closeModal(); renderCartbar();
+    };
+  });
+}
+function ventaLibre() {
+  modal('Venta por monto libre', `
+    <p class="muted small" style="margin-top:0">Para cosas que no tienes cargadas como producto. Se calcula la ganancia con el margen objetivo general (${S.config.margenObjetivo}%).</p>
+    <label>Descripción</label><input id="lDesc" placeholder="Ej: Varios">
+    <label>Monto</label><input id="lMonto" inputmode="numeric">
+    <button class="btn pri big" style="margin-top:12px" id="lOk">Agregar</button>`, () => {
+    setTimeout(() => $('#lMonto')?.focus(), 50);
+    $('#lOk').onclick = () => {
+      const m = num($('#lMonto').value); if (m <= 0) return toast('Ingresa el monto');
+      cart.push({ pid: null, nombre: $('#lDesc').value.trim() || 'Varios', unidad: 'un', cant: 1, precio: m, costo: Math.round(m * (1 - S.config.margenObjetivo / 100)), estimado: true });
+      closeModal(); if (tab === 'vender') renderCartbar();
+    };
+  });
+}
+function verCarrito() {
+  if (!cart.length) return closeModal();
+  const total = cart.reduce((a, i) => a + i.precio * i.cant, 0);
+  modal('Carrito', `
+    <div class="card">${cart.map((i, k) => `
+      <div class="ci"><div class="grow"><div>${esc(i.nombre)}</div><div class="small muted">${money(i.precio)}${i.unidad === 'kg' ? '/kg · ' + qtyTxt(i.cant, 'kg') : ''}</div></div>
+      ${i.unidad === 'kg' ? '' : `<div class="qty"><button onclick="cantCart(${k},-1)">−</button><span class="num" style="min-width:22px;text-align:center">${i.cant}</span><button onclick="cantCart(${k},1)">+</button></div>`}
+      <b class="num" style="min-width:70px;text-align:right">${money(i.precio * i.cant)}</b>
+      <button class="btn sm bad" onclick="cantCart(${k},-999)">✕</button></div>`).join('')}
+      <div class="row" style="padding-top:10px"><b class="grow">Total</b><b class="num">${money(total)}</b></div>
+    </div>
+    <div class="row"><button class="btn bad" onclick="cart=[];closeModal();renderCartbar()">Vaciar</button><span class="grow"></span><button class="btn pri" onclick="cobrar()">Cobrar</button></div>`);
+}
+function cantCart(k, d) {
+  if (d === -999) cart.splice(k, 1); else { cart[k].cant += d; if (cart[k].cant <= 0) cart.splice(k, 1); }
+  renderCartbar(); verCarrito();
+}
+function cobrar(preCli = null) {
+  if (!cart.length) return;
+  const bruto = cart.reduce((a, i) => a + i.precio * i.cant, 0);
+  let cliId = preCli && cli(preCli) ? preCli : null, pago = 'efectivo', canje = 0;
+  const C = S.config;
+  modal('Cobrar', `
+    <div class="card row"><span class="grow muted">Total a pagar</span><span class="big-num" id="cTot">${money(bruto)}</span></div>
+    <label>Cliente (para sumar puntos)</label>
+    <div id="cCli"></div>
+    <label>Forma de pago</label>
+    <div class="seg" id="cPago">${PAGOS.map(([k, n]) => `<button data-p="${k}" class="${k === pago ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div id="cExtra"></div>
+    <button class="btn pri big" style="margin-top:14px" id="cOk">Confirmar venta</button>`, () => {
+    const total = () => Math.round(bruto - Math.min(bruto, canje * C.valorPunto));
+    const pintarCli = () => {
+      const c = cliId && cli(cliId);
+      if (c) {
+        const max = Math.min(c.puntos, Math.floor(bruto / C.valorPunto));
+        $('#cCli').innerHTML = `<div class="card" style="margin:0"><div class="row"><div class="av">${esc(c.nombre[0])}</div><div class="grow"><b>${esc(c.nombre)}</b><div class="small muted">${c.puntos} puntos · equivalen a ${money(c.puntos * C.valorPunto)}${c.fiado > 0 ? ' · debe ' + money(c.fiado) : ''}</div></div><button class="btn sm" id="cQuitar">Cambiar</button></div>
+          ${c.puntos >= C.minCanje && max > 0 ? `<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px"><input type="checkbox" id="cCanje" style="width:auto" ${canje ? 'checked' : ''}> Canjear ${max} puntos (−${money(max * C.valorPunto)})</label>` : `<div class="small muted" style="margin-top:8px">Puede canjear desde ${C.minCanje} puntos.</div>`}</div>`;
+        $('#cQuitar').onclick = () => { cliId = null; canje = 0; pintarCli(); upd(); };
+        const ck = $('#cCanje'); if (ck) ck.onchange = () => { canje = ck.checked ? max : 0; upd(); };
+      } else {
+        $('#cCli').innerHTML = `<input id="cBus" placeholder="Buscar por nombre o teléfono…"><div class="list" id="cRes"></div>`;
+        const bus = $('#cBus'), res = $('#cRes');
+        bus.oninput = () => {
+          const q = bus.value.trim().toLowerCase();
+          if (!q) { res.innerHTML = ''; return; }
+          const rs = S.clientes.filter(c => c.nombre.toLowerCase().includes(q) || (c.telefono || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '¬')).slice(0, 5);
+          res.innerHTML = rs.map(c => `<div class="it" data-id="${c.id}"><div class="av">${esc(c.nombre[0])}</div><div class="grow">${esc(c.nombre)}<div class="small muted">${esc(c.telefono)} · ${c.puntos} pts</div></div></div>`).join('') +
+            `<div class="it" data-new="1"><div class="av">+</div><div class="grow">Crear cliente “${esc(bus.value.trim())}”</div></div>`;
+          res.querySelectorAll('.it').forEach(it => it.onclick = () => {
+            if (it.dataset.new) { const v = bus.value.trim(); const esTel = /^[\d\s+]+$/.test(v); editarCliente(null, { nombre: esTel ? '' : v, telefono: esTel ? v : '' }, id => cobrar(id)); return; }
+            cliId = it.dataset.id; pintarCli(); upd();
+          });
+        };
+      }
+    };
+    const upd = () => {
+      $('#cTot').textContent = money(total());
+      const ex = $('#cExtra'); const c = cliId && cli(cliId);
+      if (pago === 'efectivo') {
+        ex.innerHTML = `<label>Paga con</label><input id="cPaga" inputmode="numeric" placeholder="${money(total())}"><div class="row" style="margin-top:6px"><span class="grow muted">Vuelto</span><b class="num" id="cVuelto">—</b></div>`;
+        $('#cPaga').oninput = () => { const p = num($('#cPaga').value); $('#cVuelto').textContent = p >= total() ? money(p - total()) : '—'; };
+      } else if (pago === 'fiado') {
+        ex.innerHTML = c ? `<div class="hint">Se anotará ${money(total())} en la cuenta de ${esc(c.nombre)}. Deuda nueva: ${money(c.fiado + total())}.</div>` : `<div class="hint" style="background:var(--bad2);color:var(--bad)">Para fiar, primero elige o crea el cliente.</div>`;
+      } else ex.innerHTML = '';
+      if (c) ex.innerHTML += `<div class="small muted" style="margin-top:8px">Ganará ${Math.floor(total() / C.puntosCada)} puntos con esta compra.</div>`;
+      $('#cOk').disabled = pago === 'fiado' && !c;
+    };
+    $('#cPago').onclick = e => { const b = e.target.closest('button'); if (!b) return; pago = b.dataset.p; document.querySelectorAll('#cPago button').forEach(x => x.classList.toggle('on', x === b)); upd(); };
+    $('#cOk').onclick = () => {
+      const v = registrarVenta({ items: cart.map(i => ({ ...i })), clienteId: cliId, pago, puntosUsados: canje });
+      cart = []; save(); closeModal(); render();
+      const c = v.clienteId && cli(v.clienteId);
+      modal('✅ Venta registrada', `
+        <div class="card"><div class="row"><span class="grow muted">Total</span><b class="big-num">${money(v.total)}</b></div>
+        <div class="row small"><span class="grow muted">Ganaste en esta venta</span><b class="num" style="color:var(--pri)">${money(v.total - v.costoTotal)} (${pct(margen(v.total, v.costoTotal))})</b></div>
+        ${c ? `<div class="row small"><span class="grow muted">${esc(c.nombre)}</span><span>+${v.puntosGanados} pts · saldo ${c.puntos}</span></div>` : ''}</div>
+        <div class="row">${c ? `<button class="btn" onclick="enviarComprobante('${v.id}')">Enviar comprobante por WhatsApp</button>` : ''}<span class="grow"></span><button class="btn pri" onclick="closeModal()">Nueva venta</button></div>`);
+    };
+    pintarCli(); upd();
+  });
+}
+
+/* =========================================================
+   VISTA: RESUMEN
+   ========================================================= */
+let periodo = 'hoy';
+function rango(p) {
+  const now = Date.now(), hoy = startOfDay(now);
+  if (p === 'hoy') return [hoy, now + 1, startOfDay(hoy - 1), hoy, 'ayer'];
+  if (p === '7') return [hoy - 6 * DAY, now + 1, hoy - 13 * DAY, hoy - 6 * DAY, '7 días anteriores'];
+  if (p === '30') return [hoy - 29 * DAY, now + 1, hoy - 59 * DAY, hoy - 29 * DAY, '30 días anteriores'];
+  const d = new Date(); const ini = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  const iniAnt = new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime();
+  return [ini, now + 1, iniAnt, iniAnt + (now - ini), 'mismo período mes anterior'];
+}
+function agg(vs) {
+  const ventas = vs.reduce((a, v) => a + v.total, 0), costo = vs.reduce((a, v) => a + v.costoTotal, 0);
+  return { ventas, costo, gan: ventas - costo, n: vs.length, ticket: vs.length ? ventas / vs.length : 0, m: margen(ventas, costo), conCli: vs.filter(v => v.clienteId).length };
+}
+function delta(a, b) {
+  if (!b) return '';
+  const d = (a - b) / Math.abs(b) * 100;
+  return `<span class="small" style="color:${d >= 0 ? 'var(--ok)' : 'var(--bad)'}">${d >= 0 ? '▲' : '▼'} ${pct(Math.abs(d))}</span>`;
+}
+function viewResumen() {
+  const [a, b, pa, pb, lbl] = rango(periodo);
+  const vs = S.ventas.filter(v => v.fecha >= a && v.fecha < b);
+  const prev = S.ventas.filter(v => v.fecha >= pa && v.fecha < pb);
+  const A = agg(vs), P = agg(prev);
+  // Top productos por ganancia
+  const porProd = {};
+  vs.forEach(v => {
+    const factor = v.bruto ? v.total / v.bruto : 1; // reparte el descuento por canje
+    v.items.forEach(i => {
+      const k = i.pid || 'libre:' + i.nombre; const o = porProd[k] || (porProd[k] = { nombre: i.nombre, venta: 0, gan: 0, cant: 0, unidad: i.unidad });
+      o.venta += i.precio * i.cant * factor; o.gan += (i.precio * factor - i.costo) * i.cant; o.cant += i.cant;
+    });
+  });
+  const top = Object.values(porProd).sort((x, y) => y.gan - x.gan).slice(0, 6);
+  const maxG = Math.max(1, ...top.map(t => t.gan));
+  // Alertas
+  const bajoMargen = S.productos.filter(p => !p.inactivo && margen(p.precio, p.costo) < objetivo(p));
+  const bajoStock = S.productos.filter(p => !p.inactivo && p.stock <= p.stockMin);
+  const enRiesgo = S.clientes.filter(c => statsCliente(c).seg[0] === 'En riesgo');
+  const fiadoTotal = S.clientes.reduce((s, c) => s + Math.max(0, c.fiado), 0);
+  // Punto de equilibrio (mes)
+  const d = new Date(); const iniMes = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  const mes = agg(S.ventas.filter(v => v.fecha >= iniMes));
+  const diasMes = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const mRef = mes.ventas ? mes.m : S.config.margenObjetivo;
+  const equilibrio = S.config.gastosFijos > 0 && mRef > 0 ? S.config.gastosFijos / (mRef / 100) : 0;
+  const proy = mes.gan / Math.max(1, d.getDate()) * diasMes - S.config.gastosFijos;
+  // Medios de pago
+  const porPago = PAGOS.map(([k, n]) => [n, vs.filter(v => v.pago === k).reduce((s, v) => s + v.total, 0)]).filter(x => x[1] > 0);
+
+  $('#view').innerHTML = `
+    <div class="chips">${[['hoy','Hoy'],['7','7 días'],['30','30 días'],['mes','Este mes']].map(([k, n]) => `<button class="chip ${periodo === k ? 'on' : ''}" onclick="periodo='${k}';viewResumen()">${n}</button>`).join('')}</div>
+    <div class="kpis">
+      <div class="kpi"><span>Ventas</span><b>${money(A.ventas)}</b>${delta(A.ventas, P.ventas)}</div>
+      <div class="kpi"><span>Ganancia bruta</span><b style="color:var(--pri)">${money(A.gan)}</b>${delta(A.gan, P.gan)}</div>
+      <div class="kpi"><span>Margen</span><b>${pct(A.m)}</b><span>objetivo ${S.config.margenObjetivo}%</span></div>
+      <div class="kpi"><span>N° ventas · ticket prom.</span><b>${A.n} · ${money(A.ticket)}</b></div>
+    </div>
+    <p class="small muted" style="margin:-4px 2px 10px">Comparado con ${lbl}. La ganancia bruta es venta menos costo de la mercadería.</p>
+    <div class="cols">
+      <div>
+        <div class="card"><b>Últimos 14 días</b>${grafico14()}</div>
+        <div class="card"><b>Lo que más ganancia te deja</b>
+          ${top.length ? top.map(t => `<div style="margin-top:9px"><div class="row small"><span class="grow">${esc(t.nombre)} <span class="muted">· ${qtyTxt(Math.round(t.cant * 100) / 100, t.unidad)}</span></span><b class="num">${money(t.gan)}</b></div><div class="bar"><i style="width:${Math.max(2, t.gan / maxG * 100)}%"></i></div></div>`).join('') : '<div class="empty">Sin ventas en este período</div>'}
+        </div>
+        <div class="card"><b>Fidelización</b>
+          <div class="g2" style="margin-top:8px">
+            <div><div class="small muted">Ventas con cliente identificado</div><div class="big-num" style="font-size:22px">${A.n ? pct(A.conCli / A.n * 100) : '—'}</div></div>
+            <div><div class="small muted">Puntos vigentes (pasivo)</div><div class="big-num" style="font-size:22px">${money(S.clientes.reduce((s, c) => s + c.puntos, 0) * S.config.valorPunto)}</div></div>
+          </div>
+          <p class="small muted" style="margin-bottom:0">Cada cliente que registras te permite saber cada cuánto viene y avisarle cuando deja de venir.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card"><b>Punto de equilibrio del mes</b>
+          ${S.config.gastosFijos > 0 ? `
+            <div class="small muted" style="margin-top:6px">Gastos fijos ${money(S.config.gastosFijos)} ÷ margen ${pct(mRef)} = necesitas vender <b style="color:var(--ink)">${money(equilibrio)}</b> al mes.</div>
+            <div class="row small" style="margin-top:8px"><span class="grow">Vendido este mes: ${money(mes.ventas)}</span><b>${pct(equilibrio ? mes.ventas / equilibrio * 100 : 0)}</b></div>
+            <div class="bar"><i style="width:${Math.min(100, equilibrio ? mes.ventas / equilibrio * 100 : 0)}%;background:${mes.ventas >= equilibrio ? 'var(--ok)' : 'var(--warn)'}"></i></div>
+            <div class="small" style="margin-top:8px">Utilidad proyectada a fin de mes: <b style="color:${proy >= 0 ? 'var(--ok)' : 'var(--bad)'}">${money(proy)}</b></div>`
+          : `<p class="small muted">Ingresa tus gastos fijos mensuales (arriendo, luz, sueldos…) en <a href="#" onclick="go('mas');return false">Ajustes</a> para saber cuánto necesitas vender para no perder.</p>`}
+        </div>
+        <div class="card"><b>Alertas</b>
+          <div class="list" style="margin-top:4px">
+            <div class="it" onclick="prodFiltro='margen';go('productos')"><span class="tag ${bajoMargen.length ? 't-bad' : 't-ok'}">${bajoMargen.length}</span><span class="grow">Productos bajo su margen objetivo</span>›</div>
+            <div class="it" onclick="prodFiltro='stock';go('productos')"><span class="tag ${bajoStock.length ? 't-warn' : 't-ok'}">${bajoStock.length}</span><span class="grow">Productos con stock bajo</span>›</div>
+            <div class="it" onclick="cliFiltro='En riesgo';go('clientes')"><span class="tag ${enRiesgo.length ? 't-bad' : 't-ok'}">${enRiesgo.length}</span><span class="grow">Clientes que dejaron de venir (+${S.config.diasRiesgo} días)</span>›</div>
+            <div class="it" onclick="cliFiltro='Fiado';go('clientes')"><span class="tag ${fiadoTotal ? 't-warn' : 't-ok'}">${money(fiadoTotal)}</span><span class="grow">Fiado por cobrar</span>›</div>
+          </div>
+        </div>
+        ${porPago.length ? `<div class="card"><b>Medios de pago</b>${porPago.map(([n, v]) => `<div class="row small" style="margin-top:6px"><span class="grow">${n}</span><span class="num">${money(v)}</span><span class="muted num" style="width:48px;text-align:right">${pct(v / A.ventas * 100)}</span></div>`).join('')}</div>` : ''}
+        <div class="card"><b>Últimas ventas</b>
+          <div class="list">${vs.slice(-8).reverse().map(v => `<div class="it" onclick="verVenta('${v.id}')"><span class="grow small">${fmtDateTime(v.fecha)}${v.clienteId && cli(v.clienteId) ? ' · ' + esc(cli(v.clienteId).nombre) : ''}</span><span class="num">${money(v.total)}</span></div>`).join('') || '<div class="empty">Sin ventas</div>'}</div>
+        </div>
+      </div>
+    </div>`;
+}
+function grafico14() {
+  const hoy = startOfDay(Date.now());
+  const dias = [];
+  for (let i = 13; i >= 0; i--) {
+    const a = hoy - i * DAY, vs = S.ventas.filter(v => v.fecha >= a && v.fecha < a + DAY);
+    const g = agg(vs); dias.push({ a, v: g.ventas, g: g.gan });
+  }
+  const max = Math.max(1, ...dias.map(d => d.v));
+  const W = 420, H = 150, pb = 18, bw = W / 14;
+  const bars = dias.map((d, i) => {
+    const hv = d.v / max * (H - pb - 6), hg = Math.max(0, d.g) / max * (H - pb - 6), x = i * bw + 3;
+    const wd = new Date(d.a).toLocaleDateString('es-CL', { weekday: 'narrow' });
+    return `<g><title>${fmtDate(d.a)}: venta ${money(d.v)}, ganancia ${money(d.g)}</title>
+      <rect x="${x}" y="${H - pb - hv}" width="${bw - 6}" height="${hv}" rx="3" fill="#cfe5da"/>
+      <rect x="${x}" y="${H - pb - hg}" width="${bw - 6}" height="${hg}" rx="3" fill="#1f7a5a"/>
+      <text x="${x + (bw - 6) / 2}" y="${H - 4}" text-anchor="middle">${wd}</text></g>`;
+  }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" style="margin-top:8px">${bars}</svg>
+    <div class="legend"><span><i style="background:#cfe5da"></i>Ventas</span><span><i style="background:#1f7a5a"></i>Ganancia</span><span class="grow"></span><span>máx. ${money(max)}</span></div>`;
+}
+
+/* =========================================================
+   VISTA: PRODUCTOS
+   ========================================================= */
+let prodFiltro = 'todos', prodQ = '';
+function viewProductos() {
+  headerBtn('+ Producto', () => editarProducto(null));
+  let ps = S.productos.slice();
+  if (prodQ) ps = ps.filter(p => p.nombre.toLowerCase().includes(prodQ.toLowerCase()));
+  if (prodFiltro === 'margen') ps = ps.filter(p => margen(p.precio, p.costo) < objetivo(p));
+  else if (prodFiltro === 'stock') ps = ps.filter(p => p.stock <= p.stockMin);
+  else if (prodFiltro !== 'todos') ps = ps.filter(p => p.catId === prodFiltro);
+  ps.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const nm = S.productos.filter(p => margen(p.precio, p.costo) < objetivo(p)).length;
+  const inv = S.productos.reduce((s, p) => s + Math.max(0, p.stock) * p.costo, 0);
+  const mProm = (() => { const v = S.productos.reduce((s, p) => s + p.precio, 0), c = S.productos.reduce((s, p) => s + p.costo, 0); return margen(v, c); })();
+  $('#view').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><span>Productos</span><b>${S.productos.length}</b></div>
+      <div class="kpi"><span>Margen promedio de lista</span><b>${pct(mProm)}</b></div>
+      <div class="kpi"><span>Bajo margen objetivo</span><b style="color:${nm ? 'var(--bad)' : 'var(--ok)'}">${nm}</b></div>
+      <div class="kpi"><span>Inventario a costo</span><b>${money(inv)}</b></div>
+    </div>
+    <div class="row" style="margin-bottom:8px"><input id="pq" class="grow" placeholder="🔎 Buscar…" value="${esc(prodQ)}"><button class="btn" onclick="subirCostos()">Subieron los precios</button></div>
+    <div class="chips">
+      ${[['todos','Todos'],['margen','⚠ Bajo margen'],['stock','Stock bajo']].map(([k, n]) => `<button class="chip ${prodFiltro === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}
+      ${S.categorias.map(c => `<button class="chip ${prodFiltro === c.id ? 'on' : ''}" data-f="${c.id}">${esc(c.nombre)}</button>`).join('')}
+    </div>
+    <div class="card" style="padding:4px 14px"><div class="list">
+      ${ps.map(p => { const [cls, m] = estadoMargen(p); return `
+        <div class="it" data-id="${p.id}">
+          <div class="grow"><div>${p.fav ? '★ ' : ''}${esc(p.nombre)}${p.inactivo ? ' <span class="tag t-dim">oculto</span>' : ''}</div>
+            <div class="small muted">${esc(cat(p.catId)?.nombre || '')} · costo ${money(p.costo)} → precio ${money(p.precio)}${p.unidad === 'kg' ? '/kg' : ''} · stock <span style="${p.stock <= p.stockMin ? 'color:var(--bad);font-weight:600' : ''}">${qtyTxt(p.stock, p.unidad)}</span></div></div>
+          <div class="right"><span class="tag ${cls}">${pct(m)}</span><div class="small muted">gana ${money(p.precio - p.costo)}</div></div>
+        </div>`; }).join('') || '<div class="empty">No hay productos</div>'}
+    </div></div>
+    <p class="small muted">Margen = (precio − costo) ÷ precio. Rojo: más de 5 puntos bajo el objetivo de su categoría; amarillo: algo bajo; verde: en el objetivo.</p>`;
+  const pq = $('#pq'); pq.oninput = () => { prodQ = pq.value; const pos = pq.selectionStart; viewProductos(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => { prodFiltro = b.dataset.f; viewProductos(); });
+  document.querySelectorAll('.it[data-id]').forEach(it => it.onclick = () => editarProducto(it.dataset.id));
+}
+function editarProducto(id) {
+  const p = id ? prod(id) : { nombre: '', catId: S.categorias[0]?.id, unidad: 'un', costo: 0, precio: 0, stock: 0, stockMin: 0, fav: false };
+  modal(id ? 'Editar producto' : 'Nuevo producto', `
+    <label>Nombre</label><input id="eN" value="${esc(p.nombre)}">
+    <div class="g2"><div><label>Categoría</label><select id="eC">${S.categorias.map(c => `<option value="${c.id}" ${c.id === p.catId ? 'selected' : ''}>${esc(c.nombre)} (obj. ${c.margenObjetivo}%)</option>`).join('')}</select></div>
+    <div><label>Se vende por</label><select id="eU"><option value="un">Unidad</option><option value="kg" ${p.unidad === 'kg' ? 'selected' : ''}>Kilo</option></select></div></div>
+    <div class="g2"><div><label>Costo (lo que pagas)</label><input id="eCo" inputmode="numeric" value="${p.costo || ''}"></div>
+    <div><label>Precio de venta</label><input id="eP" inputmode="numeric" value="${p.precio || ''}"></div></div>
+    <div class="card" style="margin-top:10px">
+      <div class="g3 small"><div><div class="muted">Margen</div><b id="eM" style="font-size:18px">—</b></div><div><div class="muted">Recargo s/costo</div><b id="eK" style="font-size:18px">—</b></div><div><div class="muted">Ganas por ${p.unidad === 'kg' ? 'kg' : 'unidad'}</div><b id="eG" style="font-size:18px">—</b></div></div>
+      <div class="row" style="margin-top:10px"><span class="small muted grow" id="eS"></span><button class="btn sm" id="eUsar">Usar precio sugerido</button></div>
+    </div>
+    <div class="g2"><div><label>Stock actual</label><input id="eSt" inputmode="decimal" value="${p.stock}"></div><div><label>Avisar si baja de</label><input id="eSm" inputmode="decimal" value="${p.stockMin}"></div></div>
+    ${id ? `<label>Llegó mercadería (se suma al stock)</label><input id="eIn" inputmode="decimal" placeholder="Cantidad que llegó">` : ''}
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="eF" style="width:auto" ${p.fav ? 'checked' : ''}> ★ Favorito (aparece primero en Vender)</label>
+    ${id ? `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="eH" style="width:auto" ${p.inactivo ? 'checked' : ''}> Ocultar en Vender (ya no lo vendo)</label>` : ''}
+    <div class="row" style="margin-top:14px">${id ? '<button class="btn bad" id="eDel">Eliminar</button>' : ''}<span class="grow"></span><button class="btn pri" id="eOk">Guardar</button></div>`, () => {
+    const calc = () => {
+      const co = num($('#eCo').value), pr = num($('#eP').value), c = cat($('#eC').value), o = c ? c.margenObjetivo : S.config.margenObjetivo;
+      const m = margen(pr, co);
+      $('#eM').textContent = pr ? pct(m) : '—'; $('#eM').style.color = !pr ? '' : m < o - 5 ? 'var(--bad)' : m < o ? 'var(--warn)' : 'var(--ok)';
+      $('#eK').textContent = co && pr ? pct(markup(pr, co)) : '—';
+      $('#eG').textContent = pr ? money(pr - co) : '—';
+      $('#eS').textContent = co ? `Para ${o}% de margen: ${money(sugerido(co, o))}` : 'Ingresa el costo para sugerir un precio';
+      $('#eUsar').disabled = !co;
+    };
+    ['eCo', 'eP', 'eC'].forEach(k => $('#' + k).addEventListener('input', calc));
+    $('#eUsar').onclick = () => { const c = cat($('#eC').value); $('#eP').value = sugerido(num($('#eCo').value), c ? c.margenObjetivo : S.config.margenObjetivo); calc(); };
+    calc();
+    if (id) $('#eDel').onclick = () => { if (confirm('¿Eliminar este producto? Las ventas pasadas se conservan.')) { S.productos = S.productos.filter(x => x.id !== id); save(); closeModal(); render(); } };
+    $('#eOk').onclick = () => {
+      const n = $('#eN').value.trim(); if (!n) return toast('Falta el nombre');
+      const d = { nombre: n, catId: $('#eC').value, unidad: $('#eU').value, costo: num($('#eCo').value), precio: num($('#eP').value),
+        stock: numDec($('#eSt').value) + (id ? numDec($('#eIn').value) : 0), stockMin: numDec($('#eSm').value), fav: $('#eF').checked, inactivo: id ? $('#eH').checked : false };
+      if (d.precio <= 0) return toast('Falta el precio de venta');
+      if (d.costo >= d.precio && !confirm('El costo es igual o mayor al precio: estarías perdiendo plata. ¿Guardar igual?')) return;
+      if (id) Object.assign(p, d); else S.productos.push({ id: uid(), ...d });
+      save(); closeModal(); render(); toast('Producto guardado');
+    };
+  });
+}
+function subirCostos() {
+  modal('Subieron los precios del proveedor', `
+    <p class="muted small" style="margin-top:0">Actualiza de una vez el costo de varios productos y decide si mantienes tu margen.</p>
+    <label>¿De qué categoría?</label><select id="uC"><option value="">Todas</option>${S.categorias.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select>
+    <label>¿Cuánto subió el costo? (%)</label><input id="uP" inputmode="decimal" placeholder="Ej: 8">
+    <label>¿Qué hago con el precio de venta?</label>
+    <div class="seg" id="uM"><button class="on" data-m="mantener">Mantener mi margen %</button><button data-m="objetivo">Llevar al margen objetivo</button><button data-m="nada">No tocar el precio</button></div>
+    <div id="uPrev" class="card small" style="margin-top:10px;max-height:240px;overflow:auto"></div>
+    <button class="btn pri big" id="uOk">Aplicar</button>`, () => {
+    let modo = 'mantener';
+    const cambios = () => {
+      const c = $('#uC').value, f = 1 + numDec($('#uP').value) / 100;
+      return S.productos.filter(p => !c || p.catId === c).map(p => {
+        const nc = Math.round(p.costo * f);
+        const np = modo === 'nada' ? p.precio : modo === 'objetivo' ? sugerido(nc, objetivo(p)) : sugerido(nc, margen(p.precio, p.costo));
+        return { p, nc, np };
+      });
+    };
+    const prev = () => {
+      const cs = cambios();
+      $('#uPrev').innerHTML = cs.length ? cs.map(({ p, nc, np }) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><div class="row"><b class="grow">${esc(p.nombre)}</b><span class="tag ${margen(np, nc) < objetivo(p) ? 't-warn' : 't-ok'}">${pct(margen(np, nc))}</span></div><div class="row muted num"><span class="grow">Costo ${money(p.costo)} → ${money(nc)}</span><span>Precio ${money(p.precio)} → <b style="color:var(--ink)">${money(np)}</b></span></div></div>`).join('') : 'Sin productos';
+    };
+    $('#uM').onclick = e => { const b = e.target.closest('button'); if (!b) return; modo = b.dataset.m; document.querySelectorAll('#uM button').forEach(x => x.classList.toggle('on', x === b)); prev(); };
+    $('#uC').onchange = prev; $('#uP').oninput = prev; prev();
+    $('#uOk').onclick = () => {
+      if (!numDec($('#uP').value)) return toast('Indica el % de alza');
+      const cs = cambios(); cs.forEach(({ p, nc, np }) => { p.costo = nc; p.precio = np; });
+      save(); closeModal(); render(); toast(`${cs.length} productos actualizados`);
+    };
+  });
+}
+
+/* =========================================================
+   VISTA: CLIENTES
+   ========================================================= */
+let cliFiltro = 'Todos', cliQ = '';
+function viewClientes() {
+  headerBtn('+ Cliente', () => editarCliente(null));
+  const all = S.clientes.map(c => ({ c, s: statsCliente(c) }));
+  let rs = all;
+  if (cliQ) { const q = cliQ.toLowerCase(); rs = rs.filter(({ c }) => c.nombre.toLowerCase().includes(q) || (c.telefono || '').includes(q)); }
+  if (cliFiltro === 'Fiado') rs = rs.filter(({ c }) => c.fiado > 0);
+  else if (cliFiltro === 'Canje') rs = rs.filter(({ c }) => c.puntos >= S.config.minCanje);
+  else if (cliFiltro !== 'Todos') rs = rs.filter(({ s }) => s.seg[0] === cliFiltro);
+  rs.sort((x, y) => y.s.total - x.s.total);
+  const cnt = k => all.filter(({ s }) => s.seg[0] === k).length;
+  $('#view').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><span>Clientes</span><b>${S.clientes.length}</b></div>
+      <div class="kpi"><span>VIP + frecuentes</span><b>${cnt('VIP') + cnt('Frecuente')}</b></div>
+      <div class="kpi"><span>En riesgo</span><b style="color:${cnt('En riesgo') ? 'var(--bad)' : ''}">${cnt('En riesgo')}</b></div>
+      <div class="kpi"><span>Fiado por cobrar</span><b>${money(S.clientes.reduce((s, c) => s + Math.max(0, c.fiado), 0))}</b></div>
+    </div>
+    <input id="cq" placeholder="🔎 Buscar por nombre o teléfono…" value="${esc(cliQ)}" style="margin-bottom:8px">
+    <div class="chips">${['Todos', 'VIP', 'Frecuente', 'Nuevo', 'En riesgo', 'Canje', 'Fiado'].map(k => `<button class="chip ${cliFiltro === k ? 'on' : ''}" data-f="${k}">${k === 'Canje' ? 'Pueden canjear' : k}</button>`).join('')}</div>
+    ${cliFiltro === 'En riesgo' && rs.length ? `<div class="hint">Estos clientes no vienen hace más de ${S.config.diasRiesgo} días. Mándales un saludo por WhatsApp recordándoles sus puntos: es la forma más barata de recuperar ventas.</div>` : ''}
+    ${cliFiltro === 'Canje' && rs.length ? `<div class="hint">Tienen ${S.config.minCanje} puntos o más. Avísales que pueden usarlos: un cliente con premio pendiente vuelve.</div>` : ''}
+    <div class="card" style="padding:4px 14px"><div class="list">
+      ${rs.map(({ c, s }) => `<div class="it" data-id="${c.id}">
+        <div class="av">${esc(c.nombre[0] || '?')}</div>
+        <div class="grow"><div>${esc(c.nombre)} <span class="tag ${s.seg[1]}">${s.seg[0]}</span></div>
+          <div class="small muted">${s.n} ${s.n === 1 ? 'compra' : 'compras'} · ${money(s.total)}${s.last ? ' · última ' + fmtDate(s.last) : ''}${c.fiado > 0 ? ` · <span style="color:var(--bad)">debe ${money(c.fiado)}</span>` : ''}</div></div>
+        <div class="right"><b class="num">${c.puntos}</b><div class="small muted">pts</div></div>
+        ${(cliFiltro === 'En riesgo' || cliFiltro === 'Canje') && c.telefono ? `<button class="btn sm" data-wa="${c.id}">WhatsApp</button>` : ''}
+      </div>`).join('') || `<div class="empty">${S.clientes.length ? 'Nadie en este filtro' : 'Aún no tienes clientes. Agrégalos al cobrar o con “+ Cliente”.'}</div>`}
+    </div></div>`;
+  const cq = $('#cq'); cq.oninput = () => { cliQ = cq.value; const pos = cq.selectionStart; viewClientes(); const n = $('#cq'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => { cliFiltro = b.dataset.f; viewClientes(); });
+  document.querySelectorAll('[data-wa]').forEach(b => b.onclick = e => { e.stopPropagation(); msjCliente(b.dataset.wa, cliFiltro === 'En riesgo' ? 'riesgo' : 'canje'); });
+  document.querySelectorAll('.it[data-id]').forEach(it => it.onclick = () => verCliente(it.dataset.id));
+}
+function msjCliente(id, tipo) {
+  const c = cli(id), n = c.nombre.split(' ')[0], N = S.config.nombre, val = money(c.puntos * S.config.valorPunto);
+  const t = {
+    riesgo: `Hola ${n} 👋 ¡Te echamos de menos en ${N}! Tienes *${c.puntos} puntos* guardados (equivalen a ${val} de descuento). Te esperamos 😊`,
+    canje: `Hola ${n} 🎉 En ${N} ya juntaste *${c.puntos} puntos*: puedes usarlos como ${val} de descuento en tu próxima compra. ¡Te esperamos!`,
+    saldo: `Hola ${n}, tu saldo en ${N} es de *${c.puntos} puntos* (${val} de descuento).${c.puntos < S.config.minCanje ? ` Desde ${S.config.minCanje} puntos puedes canjearlos.` : ''}`,
+    fiado: `Hola ${n}, te recordamos que tu cuenta en ${N} es de *${money(c.fiado)}*. ¡Gracias!`
+  }[tipo];
+  wa(c.telefono, t);
+}
+function editarCliente(id, pre = {}, done) {
+  const c = id ? cli(id) : { nombre: pre.nombre || '', telefono: pre.telefono || '', nota: '' };
+  modal(id ? 'Editar cliente' : 'Nuevo cliente', `
+    <label>Nombre</label><input id="kN" value="${esc(c.nombre)}">
+    <label>Teléfono / WhatsApp</label><input id="kT" inputmode="tel" value="${esc(c.telefono)}" placeholder="9 1234 5678">
+    <label>Nota (opcional)</label><input id="kO" value="${esc(c.nota)}" placeholder="Ej: prefiere pan bien tostado">
+    ${id ? '' : `<p class="small muted">Comienza con 0 puntos. Gana 1 punto por cada ${money(S.config.puntosCada)} de compra.</p>`}
+    <div class="row" style="margin-top:14px">${id ? '<button class="btn bad" id="kDel">Eliminar</button>' : ''}<span class="grow"></span><button class="btn pri" id="kOk">Guardar</button></div>`, () => {
+    setTimeout(() => $(c.nombre ? '#kT' : '#kN')?.focus(), 50);
+    if (id) $('#kDel').onclick = () => {
+      if (c.fiado > 0 && !confirm(`Este cliente debe ${money(c.fiado)}. ¿Eliminar igual?`)) return;
+      if (!confirm('¿Eliminar este cliente? Sus ventas se conservan sin cliente.')) return;
+      S.clientes = S.clientes.filter(x => x.id !== id); S.ventas.forEach(v => { if (v.clienteId === id) v.clienteId = null; });
+      save(); closeModal(); render();
+    };
+    $('#kOk').onclick = () => {
+      const d = { nombre: $('#kN').value.trim(), telefono: $('#kT').value.trim(), nota: $('#kO').value.trim() };
+      if (!d.nombre) return toast('Falta el nombre');
+      const tel = d.telefono.replace(/\D/g, '');
+      if (tel && S.clientes.some(x => x.id !== id && (x.telefono || '').replace(/\D/g, '') === tel)) return toast('Ya hay un cliente con ese teléfono');
+      let nid = id;
+      if (id) Object.assign(c, d); else { nid = uid(); S.clientes.push({ id: nid, ...d, puntos: 0, fiado: 0, creado: Date.now() }); }
+      save(); closeModal();
+      if (done) done(nid); else { render(); if (id) verCliente(id); }
+      toast('Cliente guardado');
+    };
+  });
+}
+function verCliente(id) {
+  const c = cli(id), s = statsCliente(c);
+  const favs = {}; s.vs.forEach(v => v.items.forEach(i => favs[i.nombre] = (favs[i.nombre] || 0) + 1));
+  const top = Object.entries(favs).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  const frec = s.n > 1 ? (s.last - Math.min(...s.vs.map(v => v.fecha))) / DAY / (s.n - 1) : 0;
+  const movs = S.movimientos.filter(m => m.clienteId === id).slice(-6).reverse();
+  modal(esc(c.nombre), `
+    <div class="row" style="margin-top:-4px;margin-bottom:10px"><span class="tag ${s.seg[1]}">${s.seg[0]}</span><span class="small muted">${esc(c.telefono || 'sin teléfono')}${c.nota ? ' · ' + esc(c.nota) : ''}</span></div>
+    <div class="g2">
+      <div class="kpi"><span>Puntos</span><b>${c.puntos}</b><span>= ${money(c.puntos * S.config.valorPunto)}</span></div>
+      <div class="kpi"><span>Fiado</span><b style="color:${c.fiado > 0 ? 'var(--bad)' : ''}">${money(c.fiado)}</b></div>
+    </div>
+    <div class="card small" style="margin-top:10px">
+      <div class="row"><span class="grow muted">Compras</span><b>${s.n}</b></div>
+      <div class="row"><span class="grow muted">Total comprado</span><b>${money(s.total)}</b></div>
+      <div class="row"><span class="grow muted">Ticket promedio</span><b>${money(s.ticket)}</b></div>
+      <div class="row"><span class="grow muted">Viene cada</span><b>${frec ? Math.max(1, Math.round(frec)) + ' días aprox.' : '—'}</b></div>
+      <div class="row"><span class="grow muted">Última compra</span><b>${s.last ? fmtDate(s.last) : '—'}</b></div>
+      ${top.length ? `<div class="row"><span class="grow muted">Suele llevar</span><b class="right">${top.map(esc).join(', ')}</b></div>` : ''}
+    </div>
+    <div class="seg" style="margin-bottom:8px">
+      ${c.telefono ? `<button onclick="msjCliente('${id}','saldo')">💬 Enviar saldo</button>` : ''}
+      ${c.fiado > 0 ? `<button onclick="abonar('${id}')">💵 Registrar pago</button>` : ''}
+      ${c.fiado > 0 && c.telefono ? `<button onclick="msjCliente('${id}','fiado')">Recordar deuda</button>` : ''}
+      <button onclick="ajustarPuntos('${id}')">± Puntos</button>
+      <button onclick="editarCliente('${id}')">✎ Editar</button>
+    </div>
+    ${s.vs.length ? `<div class="card" style="padding:4px 14px"><div class="list">${s.vs.slice(-8).reverse().map(v => `<div class="it" onclick="verVenta('${v.id}')"><span class="grow small">${fmtDateTime(v.fecha)} · ${v.items.length} ${v.items.length === 1 ? 'producto' : 'productos'}${v.pago === 'fiado' ? ' · <span class="tag t-warn">fiado</span>' : ''}</span><span class="num">${money(v.total)}</span><span class="small muted" style="width:52px;text-align:right">+${v.puntosGanados}</span></div>`).join('')}</div></div>` : ''}
+    ${movs.length ? `<div class="small muted" style="margin:6px 2px">Movimientos de cuenta</div><div class="card small" style="padding:6px 14px">${movs.map(m => `<div class="row" style="padding:3px 0"><span class="grow">${fmtDate(m.fecha)} · ${{ fiado: 'Fiado', abono: 'Pago', puntos: 'Ajuste de puntos' }[m.tipo]}${m.nota ? ' · ' + esc(m.nota) : ''}</span><span class="num">${m.tipo === 'puntos' ? (m.monto > 0 ? '+' : '') + m.monto + ' pts' : (m.tipo === 'abono' ? '−' : '+') + money(m.monto)}</span></div>`).join('')}</div>` : ''}`);
+}
+function abonar(id) {
+  const c = cli(id);
+  modal('Pago de fiado · ' + esc(c.nombre), `
+    <div class="card row"><span class="grow muted">Debe</span><b class="big-num">${money(c.fiado)}</b></div>
+    <label>Monto que paga</label><input id="aM" inputmode="numeric" value="${c.fiado}">
+    <button class="btn pri big" style="margin-top:12px" id="aOk">Registrar pago</button>`, () => {
+    $('#aOk').onclick = () => {
+      const m = num($('#aM').value); if (m <= 0) return toast('Monto inválido');
+      c.fiado = Math.round(c.fiado - m); S.movimientos.push({ id: uid(), fecha: Date.now(), clienteId: id, tipo: 'abono', monto: m });
+      save(); closeModal(); render(); verCliente(id); toast('Pago registrado');
+    };
+  });
+}
+function ajustarPuntos(id) {
+  const c = cli(id);
+  modal('Ajustar puntos · ' + esc(c.nombre), `
+    <p class="muted small" style="margin-top:0">Saldo actual: ${c.puntos} puntos. Usa un número negativo para descontar (ej: un premio entregado).</p>
+    <label>Puntos (+ o −)</label><input id="jP" inputmode="numeric" placeholder="Ej: 50 o -100">
+    <label>Motivo</label><input id="jM" placeholder="Ej: regalo de cumpleaños">
+    <button class="btn pri big" style="margin-top:12px" id="jOk">Guardar</button>`, () => {
+    $('#jOk').onclick = () => {
+      const p = parseInt($('#jP').value, 10); if (!p) return toast('Indica los puntos');
+      c.puntos = Math.max(0, c.puntos + p); S.movimientos.push({ id: uid(), fecha: Date.now(), clienteId: id, tipo: 'puntos', monto: p, nota: $('#jM').value.trim() });
+      save(); closeModal(); render(); verCliente(id);
+    };
+  });
+}
+
+/* =========================================================
+   VISTA: AJUSTES
+   ========================================================= */
+function viewMas() {
+  const C = S.config;
+  const retorno = C.valorPunto / C.puntosCada * 100;
+  $('#view').innerHTML = `
+    <div class="cols"><div>
+    <h2>Negocio</h2>
+    <div class="card">
+      <label>Nombre</label><input data-k="nombre" value="${esc(C.nombre)}">
+      <label>WhatsApp del negocio</label><input data-k="whatsapp" value="${esc(C.whatsapp)}">
+      <div class="g2">
+        <div><label>Gastos fijos mensuales</label><input data-k="gastosFijos" data-n="1" inputmode="numeric" value="${C.gastosFijos || ''}" placeholder="Arriendo, luz, sueldos…"></div>
+        <div><label>Margen objetivo general (%)</label><input data-k="margenObjetivo" data-n="1" inputmode="numeric" value="${C.margenObjetivo}"></div>
+      </div>
+      <label>Redondear precios sugeridos a</label>
+      <select data-k="redondeo" data-n="1">${[1, 10, 50, 100].map(r => `<option value="${r}" ${C.redondeo == r ? 'selected' : ''}>${r === 1 ? 'Sin redondeo' : money(r)}</option>`).join('')}</select>
+    </div>
+    <h2>Programa de puntos</h2>
+    <div class="card">
+      <div class="g2">
+        <div><label>1 punto por cada</label><input data-k="puntosCada" data-n="1" inputmode="numeric" value="${C.puntosCada}"></div>
+        <div><label>Cada punto vale ($)</label><input data-k="valorPunto" data-n="1" inputmode="numeric" value="${C.valorPunto}"></div>
+        <div><label>Canje mínimo (puntos)</label><input data-k="minCanje" data-n="1" inputmode="numeric" value="${C.minCanje}"></div>
+        <div><label>Cliente en riesgo tras (días)</label><input data-k="diasRiesgo" data-n="1" inputmode="numeric" value="${C.diasRiesgo}"></div>
+      </div>
+      <div class="hint">Devuelves <b>${pct(retorno)}</b> de cada compra en puntos. ${retorno > C.margenObjetivo / 4 ? '⚠ Es alto comparado con tu margen; considera bajarlo.' : 'Razonable: entre 1% y 3% suele funcionar sin comerse el margen.'} Para canjear, el cliente debe gastar al menos ${money(C.minCanje * C.puntosCada)}.</div>
+      <button class="btn" onclick="compartirPrograma()">Compartir reglas por WhatsApp</button>
+    </div>
+    </div><div>
+    <h2>Categorías y margen objetivo</h2>
+    <div class="card">
+      ${S.categorias.map(c => `<div class="row" style="margin-bottom:8px"><input class="grow" data-cat="${c.id}" data-f="nombre" value="${esc(c.nombre)}"><input style="width:80px" data-cat="${c.id}" data-f="margenObjetivo" inputmode="numeric" value="${c.margenObjetivo}"><span class="muted">%</span><button class="btn sm bad" onclick="borrarCat('${c.id}')">✕</button></div>`).join('')}
+      <button class="btn" onclick="S.categorias.push({id:uid(),nombre:'Nueva categoría',margenObjetivo:${C.margenObjetivo}});save();viewMas()">+ Categoría</button>
+    </div>
+    <h2>Datos</h2>
+    <div class="card">
+      <p class="small muted" style="margin-top:0">Todo se guarda solo en este dispositivo. Descarga un respaldo cada cierto tiempo.</p>
+      <div class="seg">
+        <button onclick="exportar()">⬇ Respaldo</button>
+        <button onclick="$('#imp').click()">⬆ Restaurar</button>
+        <button onclick="exportarCSV()">Ventas (Excel)</button>
+      </div>
+      <input type="file" id="imp" accept=".json,application/json" style="display:none">
+      <div class="seg" style="margin-top:10px"><button onclick="if(confirm('¿Agregar ventas y clientes de prueba?')){cargarDemo();save();toast('Datos de prueba agregados');go('resumen')}">Agregar datos de prueba</button><button style="color:var(--bad)" onclick="borrarTodo()">Borrar todo</button></div>
+    </div>
+    </div></div>
+    <p class="small muted" style="text-align:center;margin-top:20px">Caja Fiel · funciona sin internet · instálala desde el menú del navegador (“Agregar a pantalla de inicio”).</p>`;
+  document.querySelectorAll('[data-k]').forEach(i => i.onchange = () => { S.config[i.dataset.k] = i.dataset.n ? Math.max(0, num(i.value)) : i.value.trim(); if (S.config.puntosCada < 1) S.config.puntosCada = 1; save(); render(); });
+  document.querySelectorAll('[data-cat]').forEach(i => i.onchange = () => { const c = cat(i.dataset.cat); c[i.dataset.f] = i.dataset.f === 'nombre' ? (i.value.trim() || c.nombre) : Math.min(95, Math.max(0, num(i.value))); save(); });
+  $('#imp').onchange = e => importar(e.target.files[0]);
+}
+function borrarCat(id) {
+  if (S.categorias.length <= 1) return toast('Debe quedar al menos una categoría');
+  const otra = S.categorias.find(c => c.id !== id);
+  const n = S.productos.filter(p => p.catId === id).length;
+  if (!confirm(n ? `${n} productos pasarán a “${otra.nombre}”. ¿Eliminar categoría?` : '¿Eliminar categoría?')) return;
+  S.productos.forEach(p => { if (p.catId === id) p.catId = otra.id; });
+  S.categorias = S.categorias.filter(c => c.id !== id); save(); viewMas();
+}
+function compartirPrograma() {
+  const C = S.config;
+  wa('', `*Club de clientes ${C.nombre}* 🎁\n\n• Ganas 1 punto por cada ${money(C.puntosCada)} de compra.\n• Cada punto vale ${money(C.valorPunto)} de descuento.\n• Desde ${C.minCanje} puntos los puedes canjear (${money(C.minCanje * C.valorPunto)}).\n\nSolo da tu nombre o teléfono al pagar. ¡Gracias por preferirnos!`);
+}
+function descargar(nombre, contenido, tipo) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: tipo })); a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportar() { descargar(`cajafiel-respaldo-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(S), 'application/json'); }
+function importar(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try { const d = JSON.parse(r.result); if (!d.config || !Array.isArray(d.productos)) throw 0;
+      if (!confirm('Esto reemplazará los datos actuales por los del respaldo. ¿Continuar?')) return;
+      S = Object.assign(blank(), d); save(); go('resumen'); toast('Respaldo restaurado');
+    } catch (e) { toast('El archivo no es un respaldo válido'); }
+  };
+  r.readAsText(f);
+}
+function exportarCSV() {
+  const q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
+  const rows = [['Fecha', 'Hora', 'Producto', 'Cantidad', 'Unidad', 'Precio', 'Costo', 'Subtotal', 'Ganancia', 'Cliente', 'Pago', 'Venta ID']];
+  S.ventas.forEach(v => { const d = new Date(v.fecha); const c = v.clienteId && cli(v.clienteId);
+    v.items.forEach(i => rows.push([d.toLocaleDateString('es-CL'), d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }), i.nombre, String(i.cant).replace('.', ','), i.unidad, i.precio, i.costo, Math.round(i.precio * i.cant), Math.round((i.precio - i.costo) * i.cant), c ? c.nombre : '', v.pago, v.id]));
+    if (v.descuento) rows.push([d.toLocaleDateString('es-CL'), '', 'Canje de puntos', 1, 'un', -v.descuento, 0, -v.descuento, -v.descuento, c ? c.nombre : '', v.pago, v.id]);
+  });
+  descargar(`cajafiel-ventas-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + rows.map(r => r.map(q).join(';')).join('\n'), 'text/csv');
+}
+function borrarTodo() {
+  if (!confirm('¿Borrar TODOS los datos (productos, clientes y ventas)? Descarga un respaldo antes.')) return;
+  if (prompt('Escribe BORRAR para confirmar') !== 'BORRAR') return;
+  localStorage.removeItem(KEY); S = blank(); cart = []; render();
+}
+
+/* ---------- Inicio ---------- */
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
