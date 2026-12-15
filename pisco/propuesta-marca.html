@@ -165,7 +165,7 @@ footer{color:var(--dim);font-size:14px}
   <p class="lead">El catálogo web ya funciona así. El cliente elige en la página y todo lo demás se conversa por WhatsApp: no hay que instalar nada ni pagar servidores.</p>
   <ol class="steps">
       <li><b>Abre el catálogo <em class="who">Cliente</em></b><span>Desde el link en Instagram, el estado de WhatsApp o un código QR en la etiqueta trasera de la botella.</span></li>
-      <li><b>Elige sabores y tamaños <em class="who">Cliente</em></b><span>Botellas de vidrio de 1 litro a $10.000: Clásico, Peruano, Maracuyá, Mango, Frambuesa, Menta Jengibre, o un pack. Toca "Agregar" y ajusta la cantidad con − y +.</span></li>
+      <li><b>Elige sabores y tamaños <em class="who">Cliente</em></b><span>Botellas de vidrio de 1 litro a $10.000: Pisco Sour, Mango Sour, Tequila Margarita, Piña Colada, Daiquiri, o un pack. Toca "Agregar" y ajusta la cantidad con − y +.</span></li>
       <li><b>Revisa su pedido <em class="who">Cliente</em></b><span>Ve cada producto, el total y el despacho "a coordinar". No tiene que llenar formularios.</span></li>
       <li><b>Toca "Pedir por WhatsApp" <em class="who">Cliente</em></b><span>Se abre el chat con el pedido ya escrito y solo debe enviarlo.</span></li>
       <li><b>Coordinan en el chat <em class="who">Tu amigo</em></b><span>Nombre, despacho o retiro, dirección, día y hora, y forma de pago: efectivo, transferencia o link de pago.</span></li>
@@ -210,7 +210,7 @@ const LOGOS = {
   B:{t:'B · Letras', d:'El nombre escrito grande, inclinado y subrayado, con dos cuernitos en la primera letra. Es el más fácil de leer en la botella.'},
   C:{t:'C · Sello tapa', d:'Una "M" lima sobre negro, pensada para un sticker redondo en la tapa negra. Se ve sobrio y sirve de foto de perfil.'},
 };
-const st = {name:'malcriado', logo:'A'};
+const st = {name:'malportado', logo:'B'};
 try{ const s = JSON.parse(localStorage.getItem('mc-prop')||'{}'); if(NAMES[s.name]) st.name=s.name; if(LOGOS[s.logo]) st.logo=s.logo; }catch(e){}
 let uid = 0;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -230,11 +230,12 @@ function logoA(n){
 }
 function logoB(n){
   return `<svg viewBox="0 0 200 200"><g transform="rotate(-7 100 100)">
-  <path d="M24 128Q100 140 178 116" stroke="#d8342c" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M22 126Q94 142 150 129Q181 121 175 146" stroke="#d8342c" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M0 0C-9-1-15 5-12 11L0 27L12 11C15 5 9-1 0 0Z" fill="#d8342c" transform="translate(174 142) rotate(12)"/>
   ${horns(36,66,.8)}
   <text x="100" y="114" text-anchor="middle" font-family="Shrikhand" font-size="46" fill="#1f3b2d" textLength="176" lengthAdjust="spacingAndGlyphs">${esc(n.word)}</text></g>
-  <text x="96" y="168" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="22" letter-spacing="9" fill="#1f3b2d">SOUR</text>
-  <g transform="translate(166 160)"><circle r="14" fill="#b5d334" stroke="#7f9a1c" stroke-width="2.5"/><path d="M0-12v24M-12 0h24M-8.5-8.5l17 17M8.5-8.5l-17 17" stroke="#7f9a1c" stroke-width="1.3"/></g></svg>`;
+  <text x="108" y="168" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="22" letter-spacing="9" fill="#1f3b2d">SOUR</text>
+  <g transform="translate(28 160)"><circle r="14" fill="#b5d334" stroke="#7f9a1c" stroke-width="2.5"/><path d="M0-12v24M-12 0h24M-8.5-8.5l17 17M8.5-8.5l-17 17" stroke="#7f9a1c" stroke-width="1.3"/></g></svg>`;
 }
 function logoC(n){
   return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#15171a"/><circle cx="100" cy="100" r="86" fill="none" stroke="#b5d334" stroke-width="2"/>
@@ -293,7 +294,7 @@ function story(n){
   const card1 = (hit) => `<div class="pc"><div class="pi">${miniGlass('#f1edc4')}</div><div class="pd"><b>Pisco Sour Clásico</b>
     <div class="sz"><i class="on">1 litro · botella de vidrio</i></div>
     <div class="pb"><span>$10.000</span><span class="stp"><i>−</i><em>2</em><i class="${hit?'hit':''}">+</i></span></div></div></div>`;
-  const card2 = `<div class="pc"><div class="pi">${miniGlass('#f6c445')}</div><div class="pd"><b>Maracuyá Sour</b>
+  const card2 = `<div class="pc"><div class="pi">${miniGlass('#f5a43a')}</div><div class="pd"><b>Mango Sour</b>
     <div class="sz"><i class="on">1 litro · botella de vidrio</i></div>
     <div class="pb"><span>$10.000</span><span class="stp"><i>−</i><em>2</em><i>+</i></span></div></div></div>`;
   return `<div class="ph"><div class="fr">${head}${card1(true)}${card2}<div class="vb hitb"><span><em>4</em>Ver pedido</span><span>$40.000</span></div></div>
@@ -301,7 +302,7 @@ function story(n){
     <div class="ph"><div class="fr">${head}${card1(false)}<div class="dimmer"></div>
       <div class="sh"><h4>Tu pedido</h4>
         <div class="ln"><div><b>Pisco Sour Clásico</b><small>1 litro · $20.000</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
-        <div class="ln"><div><b>Maracuyá Sour</b><small>1 litro · $20.000</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
+        <div class="ln"><div><b>Mango Sour</b><small>1 litro · $20.000</small></div><span class="stp"><i>−</i><em>2</em><i>+</i></span></div>
         <div class="tt"><span>Total</span><span>$40.000</span></div><div class="ds"><span>Despacho</span><span>A coordinar</span></div>
         <div class="wab hitb">Pedir por WhatsApp</div><p>Nombre, entrega, día y pago se coordinan por WhatsApp.<br>Venta solo a mayores de 18 años.</p></div></div>
       <div class="cap"><b><i>2</i>Revisa el carrito</b><span>Ve el total, corrige cantidades y toca "Pedir por WhatsApp".</span></div></div>
@@ -321,7 +322,7 @@ function render(){
     <div class="msgs"><div class="bub me">¡Hola! 👋 Quiero hacer este pedido:
 
 • 2 x Pisco Sour Clásico (1 litro) — $20.000
-• 2 x Maracuyá Sour (1 litro) — $20.000
+• 2 x Mango Sour (1 litro) — $20.000
 
 <b>Total: $40.000</b>
 Despacho: A coordinar
