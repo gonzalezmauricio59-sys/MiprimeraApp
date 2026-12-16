@@ -2,7 +2,7 @@
  * Hoja de pedidos Mal Portado — Google Apps Script
  *
  * Cómo instalarla (una sola vez):
- * 1. Crea una hoja de cálculo nueva en Google Sheets (ej: "Pedidos Mal Portado").
+ * 1. Abre la hoja "Pedidos Mal Portado" en Google Drive (o crea una nueva).
  * 2. Menú Extensiones > Apps Script. Borra lo que aparece y pega TODO este archivo. Guarda.
  * 3. Botón "Implementar" > "Nueva implementación" > tipo "Aplicación web".
  *      Ejecutar como: Yo    ·    Quién tiene acceso: Cualquier persona
@@ -17,10 +17,11 @@ const COLUMNAS = ['Fecha', 'N° orden', 'Tipo', 'Detalle', 'Total', 'Estado', 'C
 
 function hoja_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(HOJA);
-  if (!sh) {
-    sh = ss.insertSheet(HOJA);
-    sh.appendRow(COLUMNAS);
+  // Usa la pestaña "Pedidos" o, si no existe, la primera pestaña de la hoja.
+  const sh = ss.getSheetByName(HOJA) || ss.getSheets()[0];
+  if (sh.getRange(1, 1).getValue() !== 'Fecha' || !sh.getRange('F2').getDataValidation()) {
+    if (sh.getRange(1, 1).getValue() !== 'Fecha') sh.insertRowBefore(1);
+    sh.getRange(1, 1, 1, COLUMNAS.length).setValues([COLUMNAS]);
     sh.getRange(1, 1, 1, COLUMNAS.length).setFontWeight('bold').setBackground('#1f3d2e').setFontColor('#ffffff');
     sh.setFrozenRows(1);
     sh.getRange('F2:F').setDataValidation(SpreadsheetApp.newDataValidation()
