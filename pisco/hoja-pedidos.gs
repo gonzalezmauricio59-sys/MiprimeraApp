@@ -1,0 +1,48 @@
+/**
+ * Hoja de pedidos Mal Portado — Google Apps Script
+ *
+ * Cómo instalarla (una sola vez):
+ * 1. Crea una hoja de cálculo nueva en Google Sheets (ej: "Pedidos Mal Portado").
+ * 2. Menú Extensiones > Apps Script. Borra lo que aparece y pega TODO este archivo. Guarda.
+ * 3. Botón "Implementar" > "Nueva implementación" > tipo "Aplicación web".
+ *      Ejecutar como: Yo    ·    Quién tiene acceso: Cualquier persona
+ * 4. Autoriza los permisos y copia la URL que termina en /exec.
+ * 5. Pega esa URL en pisco/index.html, en CONFIG.hojaPedidos.
+ *
+ * Cada pedido o cotización enviado desde el catálogo agrega una fila con su N° de orden.
+ * Las columnas Cliente, Entrega, Pago, Estado y Notas las completan ustedes al atender por WhatsApp.
+ */
+const HOJA = 'Pedidos';
+const COLUMNAS = ['Fecha', 'N° orden', 'Tipo', 'Detalle', 'Total', 'Estado', 'Cliente', 'Entrega', 'Pago', 'Notas'];
+
+function hoja_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(HOJA);
+  if (!sh) {
+    sh = ss.insertSheet(HOJA);
+    sh.appendRow(COLUMNAS);
+    sh.getRange(1, 1, 1, COLUMNAS.length).setFontWeight('bold').setBackground('#1f3d2e').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.getRange('F2:F').setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(['Nuevo', 'Confirmado', 'Pagado', 'Entregado', 'Cancelado'], true).build());
+  }
+  return sh;
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const d = JSON.parse(e.postData.contents || '{}');
+    const limpio = v => String(v == null ? '' : v).slice(0, 500).replace(/^[=+\-@]/, "'$&");
+    hoja_().appendRow([new Date(), limpio(d.orden), limpio(d.tipo), limpio(d.detalle),
+      d.total === '' || d.total == null ? '' : Number(d.total) || '', 'Nuevo', '', '', '', '']);
+    return ContentService.createTextOutput('ok');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput('Hoja de pedidos Mal Portado: activa');
+}

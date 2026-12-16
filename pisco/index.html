@@ -187,6 +187,8 @@ const CONFIG = {
   pedidoMinimo: 0,                                 // 0 = sin mínimo
   pagos: ['Efectivo', 'Transferencia', 'Link de pago'],
   instagram: '',                                   // ej: 'pisco.artesanal' (opcional)
+  // URL de la hoja de pedidos (Google Apps Script, ver pisco/hoja-pedidos.gs). Vacío = no registra.
+  hojaPedidos: '',
 };
 
 // Productos: precio por cada formato. "foto" es opcional (ruta o URL de una imagen).
@@ -421,14 +423,14 @@ function drawCart(ov){
   });
   sh.querySelector('.send').onclick = () => {
     // api.whatsapp.com (en vez de wa.me) evita que los emojis se rompan en WhatsApp Web
-    const url = `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(mensaje(total))}`;
-    const w = window.open(url, '_blank', 'noopener');
-    if (!w) location.href = url;
+    const orden = nuevaOrden('MP');
+    registrar({orden, tipo:'Pedido', detalle: cart.map(l => { const p = PRODUCTOS.find(x=>x.id===l.id); return `${l.q} x ${p.nombre} (${p.formatos[l.f][0]})`; }).join(' + '), total});
+    abrirWA(mensaje(total, orden));
   };
 }
 
-function mensaje(total){
-  const L = ['¡Hola! 👋 Quiero hacer este pedido:', ''];
+function mensaje(total, orden){
+  const L = ['¡Hola! 👋 Quiero hacer este pedido:', `🧾 *Pedido N° ${orden}*`, ''];
   for (const l of cart){ const p = PRODUCTOS.find(x=>x.id===l.id), [fn, pr] = p.formatos[l.f];
     L.push(`• ${l.q} x ${p.nombre} (${fn}) — ${money(pr*l.q)}`); }
   L.push('', `*Total: ${money(total)}*`, `Despacho: ${despachoTxt()}`, '',
@@ -441,6 +443,15 @@ function mensaje(total){
   return L.join('\n');
 }
 
+/* ---------- Catálogo: filtros, formatos y carrito ---------- */
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-cat]'); if (c){ filtro = c.dataset.cat; renderFilters(); renderGrid(); return; }
+  const s = e.target.closest('[data-size]'); if (s){ const [id,i] = s.dataset.size.split('|'); pick[id] = +i; renderGrid(); return; }
+  const a = e.target.closest('[data-add]'); if (a){ changeQty(a.dataset.add, 1); return; }
+  const r = e.target.closest('[data-dec]'); if (r){ changeQty(r.dataset.dec, -1); return; }
+});
+$('#openCart').onclick = openCart;
+
 /* ---------- Eventos (sin precios: contacto directo por WhatsApp) ---------- */
 const WA_BTN = WA_SVG.replace('class="wa-ico"','class="wa-ico" style="vertical-align:-5px;margin-right:6px"');
 function renderEventos(){
@@ -452,14 +463,32 @@ function renderEventos(){
       <button class="add" style="margin-top:12px" data-evsend="${esc(p.id)}">Cotizar esta barra</button></div>`).join('');
   $('#evInc').innerHTML = EVENTOS.incluye.map(i=>`<li>${esc(i)}</li>`).join('');
 }
-function mensajeEvento(pkId){
+function mensajeEvento(pkId, orden){
   const pk = EVENTOS.paquetes.find(p=>p.id===pkId);
-  return ['¡Hola! 🎉 Quiero cotizar la barra para un evento.', ...(pk ? ['', `🍸 Barra: ${pk.nombre}`] : []), '',
+  return ['¡Hola! 🎉 Quiero cotizar la barra para un evento.', `🧾 *Cotización N° ${orden}*`, ...(pk ? ['', `🍸 Barra: ${pk.nombre}`] : []), '',
     '📅 Fecha: ', '👥 Invitados: ', '📍 Comuna / lugar: ', '🎈 Tipo de evento: '].join('\n');
+}
+// N° de orden: prefijo-AAMMDD-XXX (ej: MP-261216-K7Q). Lo genera el navegador al enviar.
+function nuevaOrden(pre){
+  const d = new Date(), z = n => String(n).padStart(2,'0'), abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let r = ''; for (let i=0;i<3;i++) r += abc[Math.floor(Math.random()*abc.length)];
+  return `${pre}-${String(d.getFullYear()).slice(2)}${z(d.getMonth()+1)}${z(d.getDate())}-${r}`;
+}
+// Envía la fila a la hoja de cálculo (si está configurada). No bloquea ni rompe el pedido si falla.
+function registrar(fila){
+  if (!CONFIG.hojaPedidos) return;
+  try { fetch(CONFIG.hojaPedidos, {method:'POST', mode:'no-cors', keepalive:true,
+    headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(fila)}).catch(()=>{}); } catch(e){}
+}
+function cotizarEvento(pkId){
+  const orden = nuevaOrden('EV'), pk = EVENTOS.paquetes.find(p=>p.id===pkId);
+  registrar({orden, tipo:'Evento', detalle: pk ? pk.nombre : 'Cotización de evento', total:''});
+  abrirWA(mensajeEvento(pkId, orden));
 }
 function abrirWA(texto){
   const url = `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
-  const w = window.open(url, '_blank', 'noopener'); if (!w) location.href = url;
+  // sin 'noopener' en window.open: con él siempre devuelve null y la página también navegaba
+  const w = window.open(url, '_blank'); if (w) w.opener = null; else location.href = url;
 }
 const TABS = ['tienda','eventos','servir'];
 const tabFromHash = () => { const h = location.hash.slice(1); return TABS.includes(h) && h!=='tienda' ? h : 'tienda'; };
@@ -473,9 +502,9 @@ function setTab(t, push){
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]'); if (t){ setTab(t.dataset.tab, true); return; }
-  const w = e.target.closest('[data-evsend]'); if (w) abrirWA(mensajeEvento(w.dataset.evsend));
+  const w = e.target.closest('[data-evsend]'); if (w) cotizarEvento(w.dataset.evsend);
 });
-$('#evSend').onclick = () => abrirWA(mensajeEvento());
+$('#evSend').onclick = () => cotizarEvento();
 window.addEventListener('hashchange', () => setTab(tabFromHash()));
 
 function renderServir(){
