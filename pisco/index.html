@@ -218,21 +218,18 @@ const PRODUCTOS = [
     ref:'Rinde unas 24 copas', formatos:[['4 botellas de 1 litro',30000]] },
 ];
 
-// EVENTOS: precios por persona (servicio base de 4 horas). Edita valores a gusto.
+// EVENTOS: sin precios publicados; cada evento se cotiza por WhatsApp.
 const EVENTOS = {
-  horasBase: 4,
-  recargoHoraExtra: 0.15,             // +15% por cada hora sobre la base
-  descuentos: [[150, 0.10], [100, 0.05]],   // [desde N invitados, % descuento]
   invitadosPorBartender: 50,
   minimoInvitados: 30,
   paquetes: [
-    { id:'sour', nombre:'Barra Mal Portado', precio:7000,
+    { id:'sour', nombre:'Barra Mal Portado',
       desc:'Nuestros cócteles de la casa, servidos por bartenders.',
       tragos:['Pisco sour','Mango sour','Tequila margarita','Piña colada','Daiquiri'] },
-    { id:'clasico', nombre:'Bar Clásico', precio:11000,
+    { id:'clasico', nombre:'Bar Clásico',
       desc:'Los infaltables de cualquier fiesta.',
       tragos:['Pisco sour','Piscola','Ron cola','Mojito','Aperol Spritz'] },
-    { id:'premium', nombre:'Bar Abierto Premium', precio:16000, etiqueta:'Más completo',
+    { id:'premium', nombre:'Bar Abierto Premium', etiqueta:'Más completo',
       desc:'Barra completa con coctelería y destilados.',
       tragos:['Pisco sour','Mojito','Piña colada','Tequila margarita','Piscola','Ron cola','Whisky','Daiquiri','Ramazzotti Spritz','Aperol Spritz'] },
   ],
@@ -263,7 +260,7 @@ const EVENTOS = {
 </main>
 <section id="eventos" class="wrap" hidden>
   <div class="ev-hero"><h2>Barra para tu evento</h2>
-    <p>Llevamos la barra, los bartenders y todos los tragos. Elige cuántos invitados, cuántas horas y el tipo de barra: el valor se calcula al instante y nos lo envías por WhatsApp.</p></div>
+    <p>Llevamos la barra, los bartenders y todos los tragos. Elige cuántos invitados, cuántas horas y el tipo de barra: envíanos tu solicitud por WhatsApp y te preparamos una cotización a la medida.</p></div>
   <div class="ev">
     <div>
       <div class="box"><h3>¿Cuántos invitados?</h3>
@@ -293,7 +290,7 @@ const EVENTOS = {
 </section>
 <footer id="foot"></footer>
 
-<div class="bar" id="evBar" hidden><button id="evSend"><span>Cotizar por WhatsApp</span><span id="evBarTotal"></span></button></div>
+<div class="bar" id="evBar" hidden><button id="evSend"><span>Solicitar cotización</span><span>WhatsApp</span></button></div>
 <div class="bar" id="bar" hidden><button id="openCart">
   <span style="display:flex;align-items:center;gap:10px"><span class="count" id="cCount">0</span> Ver pedido</span>
   <span id="cTotal"></span></button></div>
@@ -459,15 +456,7 @@ $('#openCart').onclick = openCart;
 /* ---------- Eventos ---------- */
 const ev = Object.assign({inv:100, horas:5, paquete:'premium', tipo:''}, store.get('pisco-evento', {}));
 if (!EVENTOS.paquetes.find(p=>p.id===ev.paquete)) ev.paquete = EVENTOS.paquetes[0].id;
-function cotizar(inv, horas, pkId){
-  const pk = EVENTOS.paquetes.find(p=>p.id===pkId);
-  const extra = Math.max(0, horas - EVENTOS.horasBase) * EVENTOS.recargoHoraExtra;
-  const menos = Math.max(0, EVENTOS.horasBase - horas) * EVENTOS.recargoHoraExtra * 0.5;
-  const ppBase = pk.precio * (1 + extra - menos);
-  const d = (EVENTOS.descuentos.find(([n]) => inv >= n) || [0,0])[1];
-  const total = Math.round(ppBase * inv * (1 - d) / 1000) * 1000;
-  return {pk, total, pp: total / inv, desc: d, ahorro: Math.round(ppBase*inv*d/1000)*1000};
-}
+const paquete = id => EVENTOS.paquetes.find(p=>p.id===id);
 function consumo(inv, horas){
   const tragos = inv * (2 + (horas - 1));             // ~2 la primera hora y 1 por hora después
   return {tragos, porPersona: tragos/inv, bartenders: Math.ceil(inv / EVENTOS.invitadosPorBartender), hielo: Math.ceil(inv * 1)};
@@ -477,36 +466,34 @@ function renderEventos(){
   $('#evPresets').innerHTML = [50,100,150].map(n=>`<button data-inv="${n}" class="${ev.inv===n?'on':''}">${n} invitados</button>`).join('');
   $('#evRange').value = Math.min(300, ev.inv); $('#evNum').value = ev.inv;
   $('#evHours').innerHTML = [3,4,5,6].map(h=>`<button data-h="${h}" class="${ev.horas===h?'on':''}">${h} horas</button>`).join('');
-  $('#evPacks').innerHTML = EVENTOS.paquetes.map(p => { const q = cotizar(ev.inv, ev.horas, p.id);
+  $('#evPacks').innerHTML = EVENTOS.paquetes.map(p => {
     return `<div class="pk ${p.id===ev.paquete?'on':''}" data-pk="${p.id}" role="button" tabindex="0">
       ${p.etiqueta?`<span class="tag">${esc(p.etiqueta)}</span>`:''}
-      <div class="top"><b>${esc(p.nombre)}</b><span class="pp">${money(q.pp)} <small>por persona</small></span></div>
+      <div class="top"><b>${esc(p.nombre)}</b><span class="pp"><small>${p.tragos.length} tragos</small></span></div>
       <p>${esc(p.desc)}</p><div class="drinks">${p.tragos.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`; }).join('');
   $('#evTypes').innerHTML = EVENTOS.tipos.map(t=>`<button data-tipo="${esc(t)}" class="${ev.tipo===t?'on':''}">${esc(t)}</button>`).join('');
-  const q = cotizar(ev.inv, ev.horas, ev.paquete), c = consumo(ev.inv, ev.horas);
-  $('#evQuote').innerHTML = `<h3>Valor estimado</h3>
-    <div class="big">${money(q.total)}</div><div class="pp">${money(q.pp)} por persona · ${esc(q.pk.nombre)}</div>
+  const pk = paquete(ev.paquete), c = consumo(ev.inv, ev.horas);
+  $('#evQuote').innerHTML = `<h3>Tu solicitud de cotización</h3>
     <div class="rows"><div><span>Invitados</span><span>${ev.inv}</span></div><div><span>Duración</span><span>${ev.horas} horas</span></div>
-      ${q.desc?`<div><span>Descuento por volumen (${Math.round(q.desc*100)}%)</span><span>−${money(q.ahorro)}</span></div>`:''}</div>
+      <div><span>Barra</span><span>${esc(pk.nombre)}</span></div><div><span>Tipo de evento</span><span>${esc(ev.tipo || 'Por definir')}</span></div>
+      <div><span>Valor</span><span>A cotizar</span></div></div>
     <b style="font-size:14px">Consumo estimado</b>
     <div class="stats"><div><b>${c.tragos.toLocaleString('es-CL')}</b><small>tragos en total</small></div><div><b>${c.porPersona}</b><small>tragos por persona</small></div>
       <div><b>${c.bartenders}</b><small>bartender${c.bartenders>1?'s':''}</small></div><div><b>${c.hielo} kg</b><small>de hielo</small></div></div>
-    <b style="font-size:14px">Referencia rápida · ${esc(q.pk.nombre)}, ${ev.horas} h</b>
-    <div style="overflow-x:auto"><table class="reft"><thead><tr><th>Invitados</th><th>Por persona</th><th>Total</th></tr></thead><tbody>
-      ${[50,100,150].map(n=>{const r=cotizar(n,ev.horas,ev.paquete);return `<tr class="${n===ev.inv?'on':''}"><td>${n}</td><td>${money(r.pp)}</td><td>${money(r.total)}</td></tr>`}).join('')}</tbody></table></div>
+    <b style="font-size:14px">Referencia por tamaño · ${ev.horas} h</b>
+    <div style="overflow-x:auto"><table class="reft"><thead><tr><th>Invitados</th><th>Tragos</th><th>Bartenders</th><th>Hielo</th></tr></thead><tbody>
+      ${[50,100,150].map(n=>{const r=consumo(n,ev.horas);return `<tr class="${n===ev.inv?'on':''}"><td>${n}</td><td>${r.tragos.toLocaleString('es-CL')}</td><td>${r.bartenders}</td><td>${r.hielo} kg</td></tr>`}).join('')}</tbody></table></div>
     <b style="display:block;font-size:14px;margin-top:14px">Incluye</b><ul class="inc">${EVENTOS.incluye.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
-    <button class="send" style="margin-top:16px" data-evsend>${WA_SVG.replace('class="wa-ico"','class="wa-ico" style="vertical-align:-5px;margin-right:6px"')}Cotizar por WhatsApp</button>
-    <p class="fine">Valor referencial. Confirmamos disponibilidad, traslado según comuna y valor final por WhatsApp. Consumo calculado con unos 2 tragos la primera hora y 1 por hora después.</p>`;
-  $('#evBarTotal').textContent = money(q.total);
+    <button class="send" style="margin-top:16px" data-evsend>${WA_SVG.replace('class="wa-ico"','class="wa-ico" style="vertical-align:-5px;margin-right:6px"')}Solicitar cotización</button>
+    <p class="fine">Cada evento se cotiza según fecha, lugar, invitados y servicio. Te respondemos por WhatsApp con disponibilidad y valor. Consumo estimado con unos 2 tragos la primera hora y 1 por hora después.</p>`;
   store.set('pisco-evento', ev);
 }
 function mensajeEvento(){
-  const q = cotizar(ev.inv, ev.horas, ev.paquete);
+  const pk = paquete(ev.paquete);
   return ['¡Hola! 🎉 Quiero cotizar la barra para un evento:', '',
-    `🍸 Servicio: ${q.pk.nombre}`, `👥 Invitados: ${ev.inv}`, `⏰ Duración: ${ev.horas} horas`,
-    `🎈 Tipo de evento: ${ev.tipo || ''}`, `🥃 Tragos: ${q.pk.tragos.join(', ')}`, '',
-    `*Valor estimado: ${money(q.total)}* (${money(q.pp)} por persona)`, '',
-    'Para confirmar:', '📅 Fecha: ', '📍 Comuna / lugar: ', '🕒 Horario: '].join('\n');
+    `🍸 Servicio: ${pk.nombre}`, `👥 Invitados: ${ev.inv}`, `⏰ Duración: ${ev.horas} horas`,
+    `🎈 Tipo de evento: ${ev.tipo || ''}`, `🥃 Tragos: ${pk.tragos.join(', ')}`, '',
+    'Para cotizar:', '📅 Fecha: ', '📍 Comuna / lugar: ', '🕒 Horario: '].join('\n');
 }
 function abrirWA(texto){
   const url = `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
