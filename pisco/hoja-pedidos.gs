@@ -11,7 +11,7 @@
  *
  * Cada pedido o cotización enviado desde el catálogo agrega una fila con su N° de orden.
  * Además te llega un correo con cada pedido nuevo (copia de aviso).
- * Las columnas Cliente, Entrega, Pago, Estado y Notas las completan ustedes al atender por WhatsApp.
+ * Cliente, Entrega y Pago llegan desde el carrito. Estado y Notas los actualizan ustedes.
  */
 const HOJA = 'Pedidos';
 const AVISAR = true;   // envía un correo por cada pedido nuevo
@@ -39,11 +39,12 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents || '{}');
     const limpio = v => String(v == null ? '' : v).slice(0, 500).replace(/^[=+\-@]/, "'$&");
     hoja_().appendRow([new Date(), limpio(d.orden), limpio(d.tipo), limpio(d.detalle),
-      d.total === '' || d.total == null ? '' : Number(d.total) || '', 'Nuevo', '', '', '', '']);
+      d.total === '' || d.total == null ? '' : Number(d.total) || '', 'Nuevo',
+      limpio(d.cliente), limpio(d.entrega), limpio(d.pago), limpio(d.notas)]);
     // Copia del pedido a tu correo (el dueño de la hoja). Pon AVISAR = false para desactivarlo.
     if (AVISAR) {
       MailApp.sendEmail(Session.getEffectiveUser().getEmail(), `🍸 Nuevo ${d.tipo || 'pedido'} ${d.orden || ''}`,
-        `N° orden: ${d.orden}\nTipo: ${d.tipo}\nDetalle: ${d.detalle}\nTotal: ${d.total || '-'}\n\nVer hoja: ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`);
+        `N° orden: ${d.orden}\nTipo: ${d.tipo}\nCliente: ${d.cliente || '-'}\nEntrega: ${d.entrega || '-'}\nPago: ${d.pago || '-'}\nDetalle: ${d.detalle}\nTotal: ${d.total || '-'}\n\nVer hoja: ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`);
     }
     return ContentService.createTextOutput('ok');
   } finally {

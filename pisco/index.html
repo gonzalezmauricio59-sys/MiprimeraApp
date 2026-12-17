@@ -58,6 +58,10 @@
   .buy .qty{border-color:var(--brand)}
   .buy .qty button{width:42px;height:42px;font-size:20px;background:var(--brand);color:var(--brand-ink)}
   .buy .qty span{min-width:38px;font-size:17px}
+  .cli{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;gap:8px}
+  .cli label,.cli .lb{font-weight:700;font-size:14px;display:grid;gap:6px}
+  .cli input{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;color:inherit;font-weight:400}
+  .cli .chips button{padding:8px 14px;min-height:40px;font-size:14px}
   .note{color:var(--dim);font-size:13px;line-height:1.5;text-align:center;margin:12px 0 0}
   .soldout{opacity:.55}
   .how{border:none;background:none;padding:0;text-align:left;color:var(--dim);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -443,32 +447,51 @@ function drawCart(ov){
     <div class="tot"><span>Total</span><span>${money(total)}</span></div>
     <div class="sub"><span>Despacho</span><span>${esc(despachoTxt())}</span></div>
     ${falta?`<p class="err" style="text-align:center;margin-top:12px">Te faltan ${money(falta)} para el pedido mínimo de ${money(CONFIG.pedidoMinimo)}.</p>`:''}
-    <button class="send" style="margin-top:18px" ${falta?'disabled':''}>${WA_SVG.replace('class="wa-ico"','class="wa-ico" style="vertical-align:-5px;margin-right:6px"')}Pedir por WhatsApp</button>
-    <p class="note">Nombre, entrega, día y forma de pago los coordinas directo por WhatsApp.<br>Venta solo a mayores de 18 años.</p>`;
+    <div class="cli">
+      <label>Tu nombre<input id="cNombre" autocomplete="name" maxlength="60" placeholder="Ej: Camila Rojas" value="${esc(cli.nombre)}"></label>
+      <span class="lb">¿Despacho o retiro?</span>
+      <div class="chips">${['Despacho','Retiro'].map(x=>`<button data-ent="${x}" class="${cli.entrega===x?'on':''}">${x==='Despacho'?'🛵 ':'🏠 '}${x}</button>`).join('')}</div>
+      ${cli.entrega==='Despacho'?`<label>Comuna<input id="cComuna" maxlength="60" placeholder="Ej: Ñuñoa" value="${esc(cli.comuna)}"></label>`:''}
+      <span class="lb">Forma de pago</span>
+      <div class="chips">${CONFIG.pagos.map(x=>`<button data-pago="${esc(x)}" class="${cli.pago===x?'on':''}">${esc(x)}</button>`).join('')}</div>
+      <p class="err" id="cErr"></p>
+    </div>
+    <button class="send" style="margin-top:6px" ${falta?'disabled':''}>${WA_SVG.replace('class="wa-ico"','class="wa-ico" style="vertical-align:-5px;margin-right:6px"')}Pedir por WhatsApp</button>
+    <p class="note">La dirección exacta, el día y la hora los coordinas directo por WhatsApp.<br>Venta solo a mayores de 18 años.</p>`;
   sh.querySelector('[data-close]').onclick = () => ov.remove();
   sh.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
     const [i, d] = b.dataset.q.split('|').map(Number);
     cart[i].q += d; if (cart[i].q <= 0) cart.splice(i,1); renderBar(); renderGrid(); drawCart(ov);
   });
+  sh.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => { cli.entrega = b.dataset.ent; guardarCli(); drawCart(ov); });
+  sh.querySelectorAll('[data-pago]').forEach(b => b.onclick = () => { cli.pago = b.dataset.pago; guardarCli(); drawCart(ov); });
+  sh.querySelector('#cNombre').oninput = e => { cli.nombre = e.target.value; guardarCli(); };
+  const cm = sh.querySelector('#cComuna'); if (cm) cm.oninput = e => { cli.comuna = e.target.value; guardarCli(); };
   sh.querySelector('.send').onclick = () => {
+    const falta = !cli.nombre.trim() ? 'Escribe tu nombre.' : !cli.entrega ? 'Elige despacho o retiro.'
+      : (cli.entrega==='Despacho' && !cli.comuna.trim()) ? 'Escribe tu comuna.' : !cli.pago ? 'Elige la forma de pago.' : '';
+    if (falta){ sh.querySelector('#cErr').textContent = falta; return; }
     // api.whatsapp.com (en vez de wa.me) evita que los emojis se rompan en WhatsApp Web
     const orden = nuevaOrden('MP');
-    registrar({orden, tipo:'Pedido', detalle: cart.map(l => { const p = PRODUCTOS.find(x=>x.id===l.id); return `${l.q} x ${p.nombre} (${p.formatos[l.f][0]})`; }).join(' + '), total});
+    registrar({orden, tipo:'Pedido', cliente: cli.nombre.trim(), entrega: entregaTxt(), pago: cli.pago, detalle: cart.map(l => { const p = PRODUCTOS.find(x=>x.id===l.id); return `${l.q} x ${p.nombre} (${p.formatos[l.f][0]})`; }).join(' + '), total});
     abrirWA(mensaje(total, orden));
   };
 }
 
+const cli = Object.assign({nombre:'', entrega:'', comuna:'', pago:''}, store.get('pisco-cliente', {}));
+const guardarCli = () => store.set('pisco-cliente', cli);
+const entregaTxt = () => cli.entrega==='Despacho' ? `Despacho · ${cli.comuna.trim()}` : cli.entrega;
 function mensaje(total, orden){
   const L = ['¡Hola! 👋 Quiero hacer este pedido:', `🧾 *Pedido N° ${orden}*`, ''];
   for (const l of cart){ const p = PRODUCTOS.find(x=>x.id===l.id), [fn, pr] = p.formatos[l.f];
     L.push(`• ${l.q} x ${p.nombre} (${fn}) — ${money(pr*l.q)}`); }
-  L.push('', `*Total: ${money(total)}*`, `Despacho: ${despachoTxt()}`, '',
-    'Para coordinar la entrega:',
-    '👤 Nombre: ',
-    '🛵 ¿Despacho o retiro?: ',
-    '📍 Dirección y comuna: ',
-    '📅 Día y hora: ',
-    `💳 Pago (${CONFIG.pagos.join(' / ')}): `);
+  L.push('', `*Total: ${money(total)}*`, ...(cli.entrega==='Despacho' ? [`Costo de despacho: ${despachoTxt()}`] : []), '',
+    `👤 Nombre: ${cli.nombre.trim()}`,
+    `🛵 Entrega: ${entregaTxt()}`,
+    `💳 Pago: ${cli.pago}`, '',
+    'Para coordinar:',
+    ...(cli.entrega==='Despacho' ? ['📍 Dirección: '] : []),
+    '📅 Día y hora: ');
   return L.join('\n');
 }
 
