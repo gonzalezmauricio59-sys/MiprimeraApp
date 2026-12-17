@@ -177,6 +177,7 @@
 /* =====================================================================
    ✏️  CONFIGURACIÓN — EDITA SOLO ESTA PARTE
    ===================================================================== */
+const VERSION = '17-dic · 3';  // súbelo en cada cambio para saber qué versión se está viendo
 const CONFIG = {
   negocio: 'Mal Portado',
   eslogan: 'Cócteles con identidad',
@@ -377,7 +378,7 @@ function renderHeader(){
   $('#hPills').innerHTML = pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('');
   $('#foot').innerHTML = `Venta solo a mayores de 18 años · Disfruta con moderación<br>
     ${CONFIG.instagram?`Instagram: <a href="https://instagram.com/${encodeURIComponent(CONFIG.instagram)}" target="_blank" rel="noopener">@${esc(CONFIG.instagram)}</a> · `:''}
-    <a href="https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`;
+    <a href="https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a><br><small style="opacity:.5">Versión ${VERSION}</small>`;
 }
 
 function renderFilters(){
