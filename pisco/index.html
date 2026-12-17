@@ -158,13 +158,11 @@
   .sv-hero p{margin:0;opacity:.9;line-height:1.45}
   .sv-hero svg{width:100%;height:auto}
   .sv-steps{margin:0 0 12px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-  .svc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
-  .svc .ic{height:96px;border-radius:12px;padding:4px 0}
-  .svc .ic svg{width:100%;height:100%}
-  .svc h3{margin:2px 0 8px;font-size:17px}
-  .svc ol{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
   .sv-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
   .sv-grid .box{margin:0}
+  .sv3{position:relative;padding-top:22px}.sv3 h3{font-size:19px;margin:6px 0 8px}.sv3 p{margin:0;line-height:1.55;font-size:15px}
+  .sv3 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-weight:800;font-size:17px}
+  .sv-x{margin:0;padding-left:20px;line-height:1.7;font-size:15px}
   .sv-grid ul{margin:0;padding-left:20px;line-height:1.6;font-size:14px}
   .tip{background:color-mix(in srgb,var(--lime) 22%,var(--card));border-color:color-mix(in srgb,var(--lime) 60%,var(--line))}
   @media (max-width:560px){.sv-hero{grid-template-columns:minmax(0,1fr)}.sv-hero svg{max-width:110px;margin:0 auto}}
@@ -307,9 +305,13 @@ const EVENTOS = {
       <path d="M50 62h100l-4 14H54Z" fill="#fbf7e6"/><circle cx="84" cy="68" r="2.4" fill="#7a3b1a"/><circle cx="100" cy="66" r="2.4" fill="#7a3b1a"/><circle cx="116" cy="69" r="2.4" fill="#7a3b1a"/>
       <path d="M100 142v34M76 180h48" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
       <g transform="translate(148 44)"><circle r="18" fill="#b5d334" stroke="#7f9a1c" stroke-width="3"/><path d="M0-15v30M-15 0h30M-10.6-10.6l21.2 21.2M10.6-10.6l-21.2 21.2" stroke="#7f9a1c" stroke-width="1.6"/></g></svg></div>
-  <div class="sv-steps" id="svList"></div>
   <div class="sv-grid">
-    <div class="box tip"><h3>Modo de servir</h3><p id="svModo" style="margin:0;line-height:1.5"></p></div>
+    <div class="box tip sv3"><span class="n">1</span><h3>Agita bien</h3><p>Antes de abrir, agita la botella con energía unos segundos. Así se mezclan bien todos los ingredientes y el cóctel queda parejo y con su espuma.</p></div>
+    <div class="box tip sv3"><span class="n">2</span><h3>Sirve en tu copa</h3><p>Usa copa flauta, copa de cóctel o la que prefieras. Si lo quieres más refrescante, agrega hielo a gusto.</p></div>
+    <div class="box tip sv3"><span class="n">3</span><h3>Disfrútalo bien frío</h3><p>Sirve recién sacado del refrigerador. Frío se siente más fresco y equilibrado: ese es el punto Mal Portado.</p></div>
+  </div>
+  <div class="box" style="margin:14px 0"><h3>Toques especiales</h3><ul class="sv-x" id="svList"></ul></div>
+  <div class="sv-grid">
     <div class="box tip"><h3>Conservación</h3><p id="svCons" style="margin:0;line-height:1.5"></p></div>
     <div class="box"><h3>Disfrútalo con responsabilidad</h3><ul><li>Venta solo a mayores de 18 años.</li><li>Si vas a manejar, no tomes.</li></ul></div>
   </div>
@@ -371,7 +373,7 @@ function renderHeader(){
   $('#hPills').innerHTML = pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('');
   $('#foot').innerHTML = `Venta solo a mayores de 18 años · Disfruta con moderación<br>
     ${CONFIG.instagram?`Instagram: <a href="https://instagram.com/${encodeURIComponent(CONFIG.instagram)}" target="_blank" rel="noopener">@${esc(CONFIG.instagram)}</a> · `:''}
-    <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`;
+    <a href="https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`;
 }
 
 function renderFilters(){
@@ -534,10 +536,16 @@ document.addEventListener('click', e => {
 $('#evSend').onclick = () => cotizarEvento();
 window.addEventListener('hashchange', () => setTab(tabFromHash()));
 
+// Solo lo que cambia respecto de los 3 pasos generales
+const TOQUES = [
+  ['Tequila Margarita', 'escarcha el borde de la copa con sal y agrega hielo a gusto.'],
+  ['Piña Colada y Mango Colada', 'agrega hielo al vaso antes de servir.'],
+  ['Daiquiri', 'un cubo de hielo en la copa.'],
+  ['Cosmopolitan', 'ideal en copa de cóctel o martini.'],
+];
 function renderServir(){
-  $('#svList').innerHTML = PRODUCTOS.filter(p=>p.servir).map(p=>`<div class="svc"><div class="ic" style="background:${p.color}55"><svg viewBox="0 0 90 210" aria-hidden="true">${bottleShape(-2, 2, .45, p.color)}</svg></div>
-    <div><h3>${esc(p.nombre)}</h3>${p.ingredientes?`<p class="svi"><b>Ingredientes clave:</b> ${esc(p.ingredientes.join(' · '))}</p>`:''}<ol>${p.servir.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>`).join('');
-  $('#svModo').textContent = CONFIG.modoServir; $('#svCons').textContent = CONFIG.conservacion;
+  $('#svList').innerHTML = TOQUES.map(([n,t])=>`<li><b>${esc(n)}:</b> ${esc(t)}</li>`).join('');
+  $('#svCons').textContent = CONFIG.conservacion;
 }
 renderHeader(); renderFilters(); renderGrid(); renderBar(); renderEventos(); renderServir(); setTab(tab);
 </script>

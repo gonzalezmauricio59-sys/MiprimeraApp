@@ -10,9 +10,11 @@
  * 5. Pega esa URL en pisco/index.html, en CONFIG.hojaPedidos.
  *
  * Cada pedido o cotización enviado desde el catálogo agrega una fila con su N° de orden.
+ * Además te llega un correo con cada pedido nuevo (copia de aviso).
  * Las columnas Cliente, Entrega, Pago, Estado y Notas las completan ustedes al atender por WhatsApp.
  */
 const HOJA = 'Pedidos';
+const AVISAR = true;   // envía un correo por cada pedido nuevo
 const COLUMNAS = ['Fecha', 'N° orden', 'Tipo', 'Detalle', 'Total', 'Estado', 'Cliente', 'Entrega', 'Pago', 'Notas'];
 
 function hoja_() {
@@ -38,6 +40,11 @@ function doPost(e) {
     const limpio = v => String(v == null ? '' : v).slice(0, 500).replace(/^[=+\-@]/, "'$&");
     hoja_().appendRow([new Date(), limpio(d.orden), limpio(d.tipo), limpio(d.detalle),
       d.total === '' || d.total == null ? '' : Number(d.total) || '', 'Nuevo', '', '', '', '']);
+    // Copia del pedido a tu correo (el dueño de la hoja). Pon AVISAR = false para desactivarlo.
+    if (AVISAR) {
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), `🍸 Nuevo ${d.tipo || 'pedido'} ${d.orden || ''}`,
+        `N° orden: ${d.orden}\nTipo: ${d.tipo}\nDetalle: ${d.detalle}\nTotal: ${d.total || '-'}\n\nVer hoja: ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`);
+    }
     return ContentService.createTextOutput('ok');
   } finally {
     lock.releaseLock();
