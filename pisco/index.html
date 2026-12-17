@@ -52,6 +52,8 @@
   .sizes button.on{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
   .buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
   .price{font-size:20px;font-weight:800}
+  .ing{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.ing span{font-size:11.5px;background:#f3eedd;color:#5a4a2a;border-radius:999px;padding:2px 8px}
+  .svi{font-size:13px;color:#6b5d45;margin:2px 0 6px}
   .add{border:none;background:var(--brand);color:var(--brand-ink);border-radius:12px;padding:10px 16px;font-weight:700}
   .buy .qty{border-color:var(--brand)}
   .buy .qty button{width:42px;height:42px;font-size:20px;background:var(--brand);color:var(--brand-ink)}
@@ -179,7 +181,7 @@ const CONFIG = {
   modoServir: 'Agitar suavemente antes de servir. Servir frío en copa de tu preferencia.',
   conservacion: 'Mantener refrigerado entre 0 y 5 °C. No romper la cadena de frío.',
   // Número de WhatsApp con código de país, SIN "+", espacios ni guiones. Ej Chile: 56912345678
-  whatsapp: '56948488087',
+  whatsapp: '56949704090',
   moneda: 'CLP',
   envase: 'Botella de vidrio de 1 litro',
   zonas: 'Despacho a domicilio y retiro',         // texto que aparece arriba
@@ -196,25 +198,50 @@ const CONFIG = {
 const L1 = '1 litro · botella de vidrio';
 // "servir": instrucciones que aparecen en la pestaña "Cómo servir"
 const PRODUCTOS = [
-  { id:'pisco', nombre:'Pisco Sour', corto:'PISCO SOUR', categoria:'Sours', etiqueta:'Más vendido', color:'#efe7b0',
-    desc:'El clásico de la casa: pisco, limón y el punto justo de dulzor.',
-    servir:['Agitar bien antes de servir.','Servir en copa flauta o copa de tu preferencia.','Disfrutar bien frío.'],
+  { id:'pisco', nombre:"Pisco Sour Premium", corto:"PISCO SOUR", categoria:'Sours', etiqueta:"Más vendido", color:'#efe7b0',
+    desc:"El clásico de la casa: pisco, limón y el punto justo de dulzor.",
+    ingredientes:["Pisco", "Limón", "Goma"],
+    servir:["Agitar bien antes de servir.", "Servir en copa flauta o copa de tu preferencia.", "Disfrutar bien frío."],
     ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
-  { id:'mango', nombre:'Mango Sour', corto:'MANGO SOUR', categoria:'Sours', color:'#f5a43a',
-    desc:'Pisco sour con mango: dulce, tropical y muy fácil de tomar.',
-    servir:['Agitar bien antes de servir.','Servir en copa flauta o copa de tu preferencia.','Disfrutar bien frío.'],
+  { id:'mango', nombre:"Mango Sour", corto:"MANGO SOUR", categoria:'Sours', color:'#f5a43a',
+    desc:"Pisco sour con mango: dulce, tropical y muy fácil de tomar.",
+    ingredientes:["Pisco", "Limón", "Mango"],
+    servir:["Agitar bien antes de servir.", "Servir en copa flauta o copa de tu preferencia.", "Disfrutar bien frío."],
     ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
-  { id:'margarita', nombre:'Tequila Margarita', corto:'MARGARITA', categoria:'Cócteles', etiqueta:'Nuevo', color:'#cfe27a',
-    desc:'Tequila y limón, la margarita de siempre lista para servir.',
-    servir:['Escarchar el borde de la copa con sal.','Agregar hielo a gusto.','Servir el cóctel bien frío.'],
+  { id:'bravo', nombre:"Bravo Sour", corto:"BRAVO SOUR", categoria:'Sours', etiqueta:"Nuevo", color:'#e8743b',
+    desc:"Tu sour de siempre con el toque de picor que buscabas, pero equilibrado.",
+    ingredientes:["Pisco", "Limón", "Goma", "Reducción y macerado de ají cacho de cabra"],
+    servir:["Agitar bien antes de servir.", "Servir en copa flauta o copa de tu preferencia.", "Disfrutar bien frío."],
     ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
-  { id:'pina', nombre:'Piña Colada', corto:'PIÑA COLADA', categoria:'Cócteles', color:'#f4ead0',
-    desc:'Ron, piña y coco: cremosa y tropical.',
-    servir:['Agitar bien antes de servir.','Agregar hielo al vaso.','Servir y disfrutar bien frío.'],
+  { id:'menta', nombre:"Sour Menta Jengibre", corto:"MENTA JENGIBRE", categoria:'Sours', etiqueta:"Nuevo", color:'#c9e4a8',
+    desc:"Pisco sour con un macerado de menta y jengibre que le da el toque especial.",
+    ingredientes:["Pisco", "Limón", "Goma", "Macerado de menta y jengibre"],
+    servir:["Agitar bien antes de servir.", "Servir en copa flauta o copa de tu preferencia.", "Disfrutar bien frío."],
     ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
-  { id:'daiquiri', nombre:'Daiquiri', corto:'DAIQUIRI', categoria:'Cócteles', color:'#e3ec9c',
-    desc:'Ron y limón, fresco y ácido.',
-    servir:['Agitar bien antes de servir.','Agregar un cubo de hielo a la copa.','Servir y disfrutar bien frío.'],
+  { id:'margarita', nombre:"Tequila Margarita", corto:"MARGARITA", categoria:'Cócteles', color:'#cfe27a',
+    desc:"Tequila y limón, la margarita de siempre lista para servir.",
+    ingredientes:["Tequila", "Limón", "Goma", "Triple sec"],
+    servir:["Escarchar el borde de la copa con sal.", "Agregar hielo a gusto.", "Servir el cóctel bien frío."],
+    ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
+  { id:'cosmo', nombre:"Cosmopolitan", corto:"COSMOPOLITAN", categoria:'Cócteles', etiqueta:"Nuevo", color:'#f2a0b4',
+    desc:"Vodka, arándano y un toque cítrico: elegante y refrescante.",
+    ingredientes:["Vodka", "Limón", "Jugo de arándano", "Cointreau"],
+    servir:["Agitar bien antes de servir.", "Servir en copa de cóctel o martini.", "Disfrutar bien frío."],
+    ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
+  { id:'pina', nombre:"Piña Colada", corto:"PIÑA COLADA", categoria:'Cócteles', color:'#f4ead0',
+    desc:"Ron, piña y coco: cremosa y tropical.",
+    ingredientes:["Ron", "Piña", "Coco"],
+    servir:["Agitar bien antes de servir.", "Agregar hielo al vaso.", "Servir y disfrutar bien frío."],
+    ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
+  { id:'mangocolada', nombre:"Mango Colada", corto:"MANGO COLADA", categoria:'Cócteles', etiqueta:"Nuevo", color:'#f7c85a',
+    desc:"La colada tropical con mango: cremosa, dulce y frutal.",
+    ingredientes:["Ron", "Mango", "Coco"],
+    servir:["Agitar bien antes de servir.", "Agregar hielo al vaso.", "Servir y disfrutar bien frío."],
+    ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
+  { id:'daiquiri', nombre:"Daiquiri", corto:"DAIQUIRI", categoria:'Cócteles', color:'#e3ec9c',
+    desc:"Ron blanco y limón, fresco y ácido.",
+    ingredientes:["Ron blanco", "Limón", "Goma"],
+    servir:["Agitar bien antes de servir.", "Agregar un cubo de hielo a la copa.", "Servir y disfrutar bien frío."],
     ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
   { id:'duo', nombre:'Pack Dúo', categoria:'Packs', etiqueta:'Ahorras $1.000', color:'#efe7b0', botellas:2,
     desc:'Dos botellas de 1 litro, del cóctel que quieras (indícalo en WhatsApp).',
@@ -229,7 +256,7 @@ const EVENTOS = {
   paquetes: [
     { id:'sour', nombre:'Barra Mal Portado',
       desc:'Nuestros cócteles de la casa, servidos por bartenders.',
-      tragos:['Pisco sour','Mango sour','Tequila margarita','Piña colada','Daiquiri'] },
+      tragos:['Pisco sour premium','Mango sour','Bravo sour','Sour menta jengibre','Tequila margarita','Cosmopolitan','Piña colada','Mango colada','Daiquiri'] },
     { id:'clasico', nombre:'Bar Clásico',
       desc:'Los infaltables de cualquier fiesta.',
       tragos:['Pisco sour','Piscola','Ron cola','Mojito','Aperol Spritz'] },
@@ -359,7 +386,7 @@ function renderGrid(){
     return `<article class="prod ${p.agotado?'soldout':''}">
       <div class="img">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`:bottleImg(p.color||'#efe7b0', p.botellas||1, p.corto||'')}
         ${p.agotado?'<span class="tag">Agotado</span>':p.etiqueta?`<span class="tag">${esc(p.etiqueta)}</span>`:''}</div>
-      <div class="bd"><h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p>${p.ref?`<p class="ref">${esc(p.ref)} · ${money(p.formatos[0][1]/(p.botellas||1)/6)} por copa</p>`:''}${p.servir?`<button class="how" data-tab="servir">Cómo servirlo →</button>`:''}
+      <div class="bd"><h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p>${p.ingredientes?`<div class="ing">${p.ingredientes.map(i=>`<span>${esc(i)}</span>`).join('')}</div>`:''}${p.ref?`<p class="ref">${esc(p.ref)} · ${money(p.formatos[0][1]/(p.botellas||1)/6)} por copa</p>`:''}${p.servir?`<button class="how" data-tab="servir">Cómo servirlo →</button>`:''}
         ${p.formatos.length>1?`<div class="sizes">${p.formatos.map(([n],i)=>`<button class="${i===f?'on':''}" data-size="${p.id}|${i}">${esc(n)}</button>`).join('')}</div>`:
           `<div class="desc">${esc(p.formatos[0][0])}</div>`}
         <div class="buy"><span class="price">${money(precio)}</span>
@@ -509,7 +536,7 @@ window.addEventListener('hashchange', () => setTab(tabFromHash()));
 
 function renderServir(){
   $('#svList').innerHTML = PRODUCTOS.filter(p=>p.servir).map(p=>`<div class="svc"><div class="ic" style="background:${p.color}55"><svg viewBox="0 0 90 210" aria-hidden="true">${bottleShape(-2, 2, .45, p.color)}</svg></div>
-    <div><h3>${esc(p.nombre)}</h3><ol>${p.servir.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>`).join('');
+    <div><h3>${esc(p.nombre)}</h3>${p.ingredientes?`<p class="svi"><b>Ingredientes clave:</b> ${esc(p.ingredientes.join(' · '))}</p>`:''}<ol>${p.servir.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>`).join('');
   $('#svModo').textContent = CONFIG.modoServir; $('#svCons').textContent = CONFIG.conservacion;
 }
 renderHeader(); renderFilters(); renderGrid(); renderBar(); renderEventos(); renderServir(); setTab(tab);
