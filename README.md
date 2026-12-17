@@ -14,7 +14,8 @@ App instalable (PWA) para el cuidado de mascotas. Funciona sin conexión y guard
 
 Para usarla, abre `mascotas/index.html` desde un servidor web (por ejemplo GitHub Pages) y agrégala a la pantalla de inicio.
 
-## 🍸 Catálogo Pisco Sour (`pisco/`)
+## 🍸 Catálogo Mal Portado
 
-Catálogo con carrito que envía el pedido armado por WhatsApp (nombre, despacho o retiro, fecha, horario, forma de pago y total).
-Para personalizarlo, edita el bloque **CONFIGURACIÓN** al inicio de `pisco/index.html`: número de WhatsApp, nombre, productos, formatos y precios.
+Se movió a su propio repositorio: **gonzalezmauricio59-sys/malportado** → https://gonzalezmauricio59-sys.github.io/malportado/
+
+`pisco/` solo redirige los links antiguos a la nueva dirección.
